@@ -1,0 +1,155 @@
+package ma.assas.core.state
+
+import kotlinx.serialization.Serializable
+import ma.assas.core.model.Grade
+import ma.assas.core.model.Question
+import ma.assas.core.model.Subject
+import ma.assas.core.security.Pin
+import ma.assas.core.security.PinLockout
+import ma.assas.core.security.PinRecord
+
+/** The rules a parent sets. Values are kept inside sane bounds by [normalized]. */
+@Serializable
+data class Rules(
+    val questionsPerUnlock: Int = 3,
+    val minutesPerUnlock: Int = 15,
+    val dailyCapMinutes: Int = 60,
+) {
+    fun normalized(): Rules = copy(
+        questionsPerUnlock = questionsPerUnlock.coerceIn(QUESTIONS_RANGE),
+        minutesPerUnlock = minutesPerUnlock.coerceIn(MINUTES_RANGE),
+        dailyCapMinutes = dailyCapMinutes.coerceIn(CAP_RANGE),
+    )
+
+    companion object {
+        val QUESTIONS_RANGE = 1..10
+        val MINUTES_RANGE = 5..60
+        val CAP_RANGE = 15..240
+    }
+}
+
+@Serializable
+data class Tally(val asked: Int = 0, val right: Int = 0)
+
+/** What happened on one calendar day. [date] is ISO (2026-12-30); empty means "no day yet". */
+@Serializable
+data class DayLog(
+    val date: String,
+    val earnedMinutes: Int = 0,
+    val unlocks: Int = 0,
+    val bySubject: Map<Subject, Tally> = emptyMap(),
+) {
+    val asked: Int get() = bySubject.values.sumOf { it.asked }
+    val right: Int get() = bySubject.values.sumOf { it.right }
+}
+
+/** A question the child got wrong, kept so the parent knows what to revise. */
+@Serializable
+data class Mistake(
+    val subject: Subject,
+    val prompt: String,
+    val answer: String,
+    val atMs: Long,
+)
+
+/**
+ * Everything the app remembers, in one value saved on the phone and nowhere else.
+ * All changes go through the functions below so the service, the guard screen and
+ * the parent screens can never disagree.
+ */
+@Serializable
+data class AssasState(
+    val schema: Int = 1,
+    val onboarded: Boolean = false,
+    val enabled: Boolean = true,
+    val pin: PinRecord? = null,
+    val pinFailures: Int = 0,
+    val pinLockedUntilMs: Long = 0,
+    /** A parent who just typed the PIN may use protected system screens until this time. */
+    val parentUntilMs: Long = 0,
+    val grade: Grade = Grade.P4,
+    val lockedPackages: Set<String> = emptySet(),
+    /** Also ask the PIN before system settings and uninstall screens. */
+    val protectSettings: Boolean = true,
+    val rules: Rules = Rules(),
+    /** The locked apps stay open until this time. */
+    val unlockedUntilMs: Long = 0,
+    val today: DayLog = DayLog(date = ""),
+    /** Past days, newest first. */
+    val history: List<DayLog> = emptyList(),
+    /** Newest first. */
+    val mistakes: List<Mistake> = emptyList(),
+    val recentQuestionIds: List<String> = emptyList(),
+) {
+    fun isUnlocked(nowMs: Long): Boolean = nowMs < unlockedUntilMs
+
+    fun isParentSession(nowMs: Long): Boolean = nowMs < parentUntilMs
+
+    fun minutesLeftToday(): Int = (rules.dailyCapMinutes - today.earnedMinutes).coerceAtLeast(0)
+
+    fun canEarnMore(): Boolean = today.earnedMinutes + rules.minutesPerUnlock <= rules.dailyCapMinutes
+
+    companion object {
+        const val HISTORY_DAYS = 14
+        const val MAX_MISTAKES = 30
+        const val MAX_RECENT_QUESTIONS = 40
+        const val PARENT_SESSION_MS = 5 * 60_000L
+    }
+}
+
+/** Starts a new day's log when the date changed, filing the old one in history. */
+fun AssasState.onDay(date: String): AssasState {
+    if (today.date == date) return this
+    val past = if (today.date.isEmpty()) history else (listOf(today) + history).take(AssasState.HISTORY_DAYS)
+    return copy(today = DayLog(date = date), history = past)
+}
+
+fun AssasState.recordAnswer(date: String, question: Question, correct: Boolean, nowMs: Long): AssasState {
+    val s = onDay(date)
+    val old = s.today.bySubject[question.subject] ?: Tally()
+    val tally = old.copy(asked = old.asked + 1, right = old.right + if (correct) 1 else 0)
+    val newMistakes = if (correct) s.mistakes else {
+        val m = Mistake(question.subject, question.prompt, question.answer, nowMs)
+        (listOf(m) + s.mistakes.filterNot { it.prompt == m.prompt }).take(AssasState.MAX_MISTAKES)
+    }
+    return s.copy(
+        today = s.today.copy(bySubject = s.today.bySubject + (question.subject to tally)),
+        mistakes = newMistakes,
+        recentQuestionIds = (listOf(question.id) + s.recentQuestionIds.filterNot { it == question.id })
+            .take(AssasState.MAX_RECENT_QUESTIONS),
+    )
+}
+
+/** The child passed the quiz: open the locked apps for the agreed minutes. */
+fun AssasState.grantUnlock(date: String, nowMs: Long): AssasState {
+    val s = onDay(date)
+    val minutes = s.rules.minutesPerUnlock
+    return s.copy(
+        unlockedUntilMs = nowMs + minutes * 60_000L,
+        today = s.today.copy(earnedMinutes = s.today.earnedMinutes + minutes, unlocks = s.today.unlocks + 1),
+    )
+}
+
+sealed interface PinResult {
+    data object Ok : PinResult
+    data object Wrong : PinResult
+    data class Locked(val untilMs: Long) : PinResult
+    data object NoPinSet : PinResult
+}
+
+/** Checks a typed PIN and returns the new state together with the verdict. */
+fun AssasState.tryPin(typed: String, nowMs: Long): Pair<AssasState, PinResult> {
+    val record = pin ?: return this to PinResult.NoPinSet
+    if (nowMs < pinLockedUntilMs) return this to PinResult.Locked(pinLockedUntilMs)
+    if (Pin.matches(typed, record)) {
+        return copy(
+            pinFailures = 0,
+            pinLockedUntilMs = 0,
+            parentUntilMs = nowMs + AssasState.PARENT_SESSION_MS,
+        ) to PinResult.Ok
+    }
+    val failures = pinFailures + 1
+    val lockMs = PinLockout.lockDurationMs(failures)
+    val next = copy(pinFailures = failures, pinLockedUntilMs = if (lockMs > 0) nowMs + lockMs else 0)
+    return next to if (lockMs > 0) PinResult.Locked(next.pinLockedUntilMs) else PinResult.Wrong
+}

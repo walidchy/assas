@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Assas" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/wall</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+    </style>
+
+    <style name="Theme.Assas.Guard" parent="Theme.Assas">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

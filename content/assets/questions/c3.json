@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "grade": "C3",
+  "items": [
+    {
+      "id": "c3-fr-01",
+      "subject": "FRENCH",
+      "q": "Dans « Si j'avais le temps, je viendrais », « viendrais » est au…",
+      "choices": [
+        "conditionnel présent",
+        "futur simple",
+        "imparfait",
+        "subjonctif présent"
+      ]
+    },
+    {
+      "id": "c3-fr-02",
+      "subject": "FRENCH",
+      "q": "Quelle figure de style : « Cette valise pèse une tonne » ?",
+      "choices": [
+        "hyperbole",
+        "comparaison",
+        "litote",
+        "antithèse"
+      ],
+      "why": "Une exagération est une hyperbole."
+    },
+    {
+      "id": "c3-fr-03",
+      "subject": "FRENCH",
+      "q": "Dans « L'oiseau qui chante est beau », « qui chante » est une…",
+      "choices": [
+        "proposition subordonnée relative",
+        "proposition principale",
+        "proposition indépendante",
+        "proposition subordonnée conjonctive"
+      ]
+    },
+    {
+      "id": "c3-fr-04",
+      "subject": "FRENCH",
+      "q": "Quel est le registre d'un texte qui cherche à faire rire ?",
+      "choices": [
+        "comique",
+        "tragique",
+        "lyrique",
+        "épique"
+      ]
+    },
+    {
+      "id": "c3-ar-01",
+      "subject": "ARABIC",
+      "q": "ما إعراب «إكرامًا» في «وقفت إكرامًا للمعلم»؟",
+      "choices": [
+        "مفعول لأجله",
+        "حال",
+        "تمييز",
+        "مفعول مطلق"
+      ]
+    },
+    {
+      "id": "c3-ar-02",
+      "subject": "ARABIC",
+      "q": "ما نوع الصورة البلاغية في «العلم نور»؟",
+      "choices": [
+        "تشبيه بليغ",
+        "استعارة مكنية",
+        "كناية",
+        "مجاز مرسل"
+      ],
+      "why": "حُذفت الأداة ووجه الشبه."
+    },
+    {
+      "id": "c3-ar-03",
+      "subject": "ARABIC",
+      "q": "ما اسم المفعول من الفعل «كتب»؟",
+      "choices": [
+        "مكتوب",
+        "كاتب",
+        "كتابة",
+        "مكتبة"
+      ]
+    },
+    {
+      "id": "c3-sc-01",
+      "subject": "SCIENCE",
+      "q": "Quelle est l'expression de la loi d'Ohm ?",
+      "choices": [
+        "U = R × I",
+        "P = U × I",
+        "U = R / I",
+        "I = U × R"
+      ]
+    },
+    {
+      "id": "c3-sc-02",
+      "subject": "SCIENCE",
+      "q": "Combien de chromosomes possède une cellule humaine normale ?",
+      "choices": [
+        "46",
+        "23",
+        "44",
+        "48"
+      ]
+    },
+    {
+      "id": "c3-sc-03",
+      "subject": "SCIENCE",
+      "q": "Quelle est l'unité de la puissance électrique ?",
+      "choices": [
+        "le watt",
+        "le joule",
+        "le volt",
+        "l'ohm"
+      ]
+    }
+  ]
+}

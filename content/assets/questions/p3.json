@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "grade": "P3",
+  "items": [
+    {
+      "id": "p3-fr-01",
+      "subject": "FRENCH",
+      "q": "Quel est le féminin de « un ami » ?",
+      "choices": [
+        "une amie",
+        "une ami",
+        "un amie",
+        "une amis"
+      ]
+    },
+    {
+      "id": "p3-fr-02",
+      "subject": "FRENCH",
+      "q": "Complète : « Nous ___ à l'école. »",
+      "choices": [
+        "allons",
+        "allez",
+        "vont",
+        "vais"
+      ],
+      "why": "Nous allons."
+    },
+    {
+      "id": "p3-fr-03",
+      "subject": "FRENCH",
+      "q": "Dans « Le petit chat dort », quel mot est le verbe ?",
+      "choices": [
+        "dort",
+        "petit",
+        "chat",
+        "Le"
+      ]
+    },
+    {
+      "id": "p3-fr-04",
+      "subject": "FRENCH",
+      "q": "Quel mot est un synonyme de « content » ?",
+      "choices": [
+        "heureux",
+        "triste",
+        "fatigué",
+        "fâché"
+      ]
+    },
+    {
+      "id": "p3-ar-01",
+      "subject": "ARABIC",
+      "q": "ما نوع كلمة «مدرسة»؟",
+      "choices": [
+        "اسم",
+        "فعل",
+        "حرف",
+        "ضمير"
+      ]
+    },
+    {
+      "id": "p3-ar-02",
+      "subject": "ARABIC",
+      "q": "ما مفرد كلمة «أقلام»؟",
+      "choices": [
+        "قلم",
+        "قلمان",
+        "قلوم",
+        "مقلمة"
+      ]
+    },
+    {
+      "id": "p3-ar-03",
+      "subject": "ARABIC",
+      "q": "ما مرادف كلمة «سعيد»؟",
+      "choices": [
+        "فرحان",
+        "حزين",
+        "غاضب",
+        "متعب"
+      ]
+    },
+    {
+      "id": "p3-sc-01",
+      "subject": "SCIENCE",
+      "q": "ما هي حالات الماء الثلاث؟",
+      "choices": [
+        "صلبة وسائلة وغازية",
+        "حارة وباردة ودافئة",
+        "مالحة وحلوة ومرة",
+        "ثقيلة وخفيفة ومتوسطة"
+      ],
+      "why": "الثلج صلب، والماء سائل، والبخار غاز."
+    },
+    {
+      "id": "p3-sc-02",
+      "subject": "SCIENCE",
+      "q": "ماذا تأكل الحيوانات العاشبة؟",
+      "choices": [
+        "النباتات",
+        "اللحم",
+        "الحشرات",
+        "الأسماك"
+      ]
+    },
+    {
+      "id": "p3-sc-03",
+      "subject": "SCIENCE",
+      "q": "أي عضو يضخ الدم في الجسم؟",
+      "choices": [
+        "القلب",
+        "الرئة",
+        "المعدة",
+        "الدماغ"
+      ]
+    }
+  ]
+}

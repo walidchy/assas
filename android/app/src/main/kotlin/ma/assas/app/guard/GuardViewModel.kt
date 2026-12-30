@@ -1,0 +1,128 @@
+package ma.assas.app.guard
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import ma.assas.app.AppContainer
+import ma.assas.app.util.Clock
+import ma.assas.core.questions.QuestionPicker
+import ma.assas.core.quiz.Outcome
+import ma.assas.core.quiz.Quiz
+import ma.assas.core.quiz.QuizState
+import ma.assas.core.rules.GateDecision
+import ma.assas.core.state.PinResult
+import ma.assas.core.state.grantUnlock
+import ma.assas.core.state.recordAnswer
+import ma.assas.core.state.tryPin
+
+/** What the guard screen shows. */
+sealed interface GuardUi {
+    data object Loading : GuardUi
+    data class Intro(val questions: Int, val minutes: Int) : GuardUi
+    data class Asking(val quiz: QuizState) : GuardUi
+    data class Passed(val minutes: Int) : GuardUi
+    data class CapReached(val earnedMinutes: Int) : GuardUi
+    data class ParentPin(val error: PinError? = null, val accepted: Boolean = false) : GuardUi
+}
+
+sealed interface PinError {
+    data object Wrong : PinError
+    data class Locked(val untilMs: Long) : PinError
+}
+
+class GuardViewModel(private val container: AppContainer) : ViewModel() {
+
+    private val _ui = MutableStateFlow<GuardUi>(GuardUi.Loading)
+    val ui: StateFlow<GuardUi> = _ui.asStateFlow()
+
+    /** Set to true when the screen should close and let the app underneath show. */
+    private val _release = MutableStateFlow(false)
+    val release: StateFlow<Boolean> = _release.asStateFlow()
+
+    private var picker: QuestionPicker? = null
+    private var mode: GateDecision? = null
+
+    fun show(decision: GateDecision) {
+        // The service may call again for the same reason while the child is mid-quiz: keep the quiz.
+        if (decision == mode && _ui.value !is GuardUi.Loading && !_release.value) return
+        mode = decision
+        _release.value = false
+        val state = container.store.state.value
+        _ui.value = when (decision) {
+            GateDecision.ASK_QUESTIONS -> GuardUi.Intro(state.rules.questionsPerUnlock, state.rules.minutesPerUnlock)
+            GateDecision.DAILY_CAP_REACHED -> GuardUi.CapReached(state.today.earnedMinutes)
+            GateDecision.REQUIRE_PIN -> GuardUi.ParentPin()
+            GateDecision.ALLOW -> GuardUi.Loading.also { _release.value = true }
+        }
+    }
+
+    fun startQuiz() {
+        viewModelScope.launch {
+            val p = container.questions.picker().also { picker = it }
+            val state = container.store.state.value
+            val first = p.next(state.grade, state.recentQuestionIds)
+            _ui.value = GuardUi.Asking(Quiz.start(state.rules.questionsPerUnlock, first))
+        }
+    }
+
+    fun answer(index: Int) {
+        val asking = _ui.value as? GuardUi.Asking ?: return
+        if (asking.quiz.outcome != null) return
+        val answered = Quiz.answer(asking.quiz, index)
+        _ui.value = GuardUi.Asking(answered)
+
+        viewModelScope.launch {
+            val correct = answered.outcome is Outcome.Correct
+            container.store.update { it.recordAnswer(Clock.today(), asking.quiz.current, correct, Clock.nowMs()) }
+            if (!correct) return@launch // the child reads the right answer, then taps "next"
+
+            delay(PRAISE_MS)
+            if (answered.finished) pass() else nextQuestion()
+        }
+    }
+
+    fun nextQuestion() {
+        val asking = _ui.value as? GuardUi.Asking ?: return
+        val p = picker ?: return
+        val state = container.store.state.value
+        _ui.value = GuardUi.Asking(Quiz.next(asking.quiz) { p.next(state.grade, state.recentQuestionIds) })
+    }
+
+    private suspend fun pass() {
+        val after = container.store.update { it.grantUnlock(Clock.today(), Clock.nowMs()) }
+        _ui.value = GuardUi.Passed(after.rules.minutesPerUnlock)
+        delay(PASS_MS)
+        _release.value = true
+    }
+
+    fun submitPin(pin: String) {
+        viewModelScope.launch {
+            var verdict: PinResult = PinResult.Wrong
+            container.store.update { state ->
+                val (next, result) = state.tryPin(pin, Clock.nowMs())
+                verdict = result
+                next
+            }
+            when (val v = verdict) {
+                PinResult.Ok, PinResult.NoPinSet -> {
+                    _ui.value = GuardUi.ParentPin(accepted = true)
+                    delay(PIN_OK_MS)
+                    _release.value = true
+                }
+                PinResult.Wrong -> _ui.update { GuardUi.ParentPin(PinError.Wrong) }
+                is PinResult.Locked -> _ui.update { GuardUi.ParentPin(PinError.Locked(v.untilMs)) }
+            }
+        }
+    }
+
+    private companion object {
+        const val PRAISE_MS = 900L
+        const val PASS_MS = 1_800L
+        const val PIN_OK_MS = 700L
+    }
+}

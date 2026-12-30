@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "grade": "C2",
+  "items": [
+    {
+      "id": "c2-fr-01",
+      "subject": "FRENCH",
+      "q": "Quel est le temps du verbe dans « Il avait fini » ?",
+      "choices": [
+        "plus-que-parfait",
+        "passé composé",
+        "imparfait",
+        "futur antérieur"
+      ]
+    },
+    {
+      "id": "c2-fr-02",
+      "subject": "FRENCH",
+      "q": "Quelle figure de style : « Il est fort comme un lion » ?",
+      "choices": [
+        "comparaison",
+        "métaphore",
+        "personnification",
+        "hyperbole"
+      ],
+      "why": "Le mot « comme » annonce une comparaison."
+    },
+    {
+      "id": "c2-fr-03",
+      "subject": "FRENCH",
+      "q": "Au discours indirect : Il dit : « Je viens. »",
+      "choices": [
+        "Il dit qu'il vient.",
+        "Il dit que je viens.",
+        "Il dit qu'il viendra.",
+        "Il dit : il vient."
+      ]
+    },
+    {
+      "id": "c2-fr-04",
+      "subject": "FRENCH",
+      "q": "Quelle est la nature du mot « mais » ?",
+      "choices": [
+        "conjonction de coordination",
+        "préposition",
+        "adverbe",
+        "pronom"
+      ],
+      "why": "mais, ou, et, donc, or, ni, car"
+    },
+    {
+      "id": "c2-ar-01",
+      "subject": "ARABIC",
+      "q": "ما إعراب «كتابًا» في «اشتريت عشرين كتابًا»؟",
+      "choices": [
+        "تمييز",
+        "حال",
+        "مفعول به",
+        "نعت"
+      ]
+    },
+    {
+      "id": "c2-ar-02",
+      "subject": "ARABIC",
+      "q": "ما اسم الفاعل من الفعل «علِم»؟",
+      "choices": [
+        "عالِم",
+        "معلوم",
+        "عِلم",
+        "تعليم"
+      ]
+    },
+    {
+      "id": "c2-ar-03",
+      "subject": "ARABIC",
+      "q": "ما نوع «لا» في «لا تكذبْ»؟",
+      "choices": [
+        "ناهية",
+        "نافية",
+        "زائدة",
+        "عاطفة"
+      ]
+    },
+    {
+      "id": "c2-sc-01",
+      "subject": "SCIENCE",
+      "q": "Quelle est la formule chimique de l'eau ?",
+      "choices": [
+        "H₂O",
+        "CO₂",
+        "O₂",
+        "NaCl"
+      ]
+    },
+    {
+      "id": "c2-sc-02",
+      "subject": "SCIENCE",
+      "q": "Quelle est l'unité de la tension électrique ?",
+      "choices": [
+        "le volt",
+        "l'ampère",
+        "l'ohm",
+        "le watt"
+      ]
+    },
+    {
+      "id": "c2-sc-03",
+      "subject": "SCIENCE",
+      "q": "Quel gaz les plantes vertes rejettent-elles pendant la photosynthèse ?",
+      "choices": [
+        "le dioxygène",
+        "le dioxyde de carbone",
+        "le diazote",
+        "le méthane"
+      ]
+    }
+  ]
+}

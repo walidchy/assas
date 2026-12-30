@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "grade": "P5",
+  "items": [
+    {
+      "id": "p5-fr-01",
+      "subject": "FRENCH",
+      "q": "Conjugue « être » à l'imparfait : « Nous ___ »",
+      "choices": [
+        "étions",
+        "étiez",
+        "sommes",
+        "serons"
+      ],
+      "why": "Nous étions."
+    },
+    {
+      "id": "p5-fr-02",
+      "subject": "FRENCH",
+      "q": "Quel est le participe passé du verbe « prendre » ?",
+      "choices": [
+        "pris",
+        "prendu",
+        "prené",
+        "prit"
+      ],
+      "why": "J'ai pris."
+    },
+    {
+      "id": "p5-fr-03",
+      "subject": "FRENCH",
+      "q": "Quel mot est un adverbe ?",
+      "choices": [
+        "lentement",
+        "lent",
+        "lenteur",
+        "ralentir"
+      ]
+    },
+    {
+      "id": "p5-fr-04",
+      "subject": "FRENCH",
+      "q": "Dans « Il lit un livre intéressant », quel est le COD ?",
+      "choices": [
+        "un livre intéressant",
+        "Il",
+        "lit",
+        "intéressant"
+      ],
+      "why": "Il lit quoi ? Un livre intéressant."
+    },
+    {
+      "id": "p5-ar-01",
+      "subject": "ARABIC",
+      "q": "في جملة «قرأت البنت القصة»، ما إعراب «القصة»؟",
+      "choices": [
+        "مفعول به",
+        "فاعل",
+        "مبتدأ",
+        "خبر"
+      ]
+    },
+    {
+      "id": "p5-ar-02",
+      "subject": "ARABIC",
+      "q": "ما جمع كلمة «بحر»؟",
+      "choices": [
+        "بحار",
+        "بحرات",
+        "بحران",
+        "باحر"
+      ]
+    },
+    {
+      "id": "p5-ar-03",
+      "subject": "ARABIC",
+      "q": "الجملة «السماء صافية» جملة:",
+      "choices": [
+        "اسمية",
+        "فعلية",
+        "شرطية",
+        "استفهامية"
+      ],
+      "why": "تبدأ باسم، فهي جملة اسمية."
+    },
+    {
+      "id": "p5-sc-01",
+      "subject": "SCIENCE",
+      "q": "ما هو الكوكب الأقرب إلى الشمس؟",
+      "choices": [
+        "عطارد",
+        "الزهرة",
+        "الأرض",
+        "المريخ"
+      ]
+    },
+    {
+      "id": "p5-sc-02",
+      "subject": "SCIENCE",
+      "q": "أين يبدأ هضم الطعام؟",
+      "choices": [
+        "في الفم",
+        "في المعدة",
+        "في الأمعاء",
+        "في الكبد"
+      ]
+    },
+    {
+      "id": "p5-sc-03",
+      "subject": "SCIENCE",
+      "q": "ما مصدر الطاقة في اللوحات الشمسية؟",
+      "choices": [
+        "الشمس",
+        "الرياح",
+        "الماء",
+        "الفحم"
+      ]
+    }
+  ]
+}

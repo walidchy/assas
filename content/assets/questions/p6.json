@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "grade": "P6",
+  "items": [
+    {
+      "id": "p6-fr-01",
+      "subject": "FRENCH",
+      "q": "Conjugue « aller » au futur simple : « J' ___ »",
+      "choices": [
+        "irai",
+        "allerai",
+        "vais",
+        "irais"
+      ],
+      "why": "J'irai."
+    },
+    {
+      "id": "p6-fr-02",
+      "subject": "FRENCH",
+      "q": "Quel est le passé composé de « Nous finissons » ?",
+      "choices": [
+        "Nous avons fini",
+        "Nous sommes finis",
+        "Nous finîmes",
+        "Nous finirons"
+      ]
+    },
+    {
+      "id": "p6-fr-03",
+      "subject": "FRENCH",
+      "q": "« La lettre est écrite par Ali » : la phrase est à la voix…",
+      "choices": [
+        "passive",
+        "active",
+        "négative",
+        "interrogative"
+      ]
+    },
+    {
+      "id": "p6-fr-04",
+      "subject": "FRENCH",
+      "q": "Quel mot est de la même famille que « terre » ?",
+      "choices": [
+        "terrain",
+        "terrible",
+        "terminer",
+        "tenir"
+      ]
+    },
+    {
+      "id": "p6-ar-01",
+      "subject": "ARABIC",
+      "q": "في جملة «إنّ العلمَ نورٌ»، ما إعراب «العلم»؟",
+      "choices": [
+        "اسم إنّ منصوب",
+        "خبر إنّ مرفوع",
+        "مبتدأ مرفوع",
+        "فاعل مرفوع"
+      ]
+    },
+    {
+      "id": "p6-ar-02",
+      "subject": "ARABIC",
+      "q": "ما نوع الفعل «اُكتبْ»؟",
+      "choices": [
+        "فعل أمر",
+        "فعل ماض",
+        "فعل مضارع",
+        "اسم فاعل"
+      ]
+    },
+    {
+      "id": "p6-ar-03",
+      "subject": "ARABIC",
+      "q": "في جملة «كان الجو جميلا»، ما إعراب «جميلا»؟",
+      "choices": [
+        "خبر كان منصوب",
+        "اسم كان مرفوع",
+        "حال",
+        "مفعول به"
+      ]
+    },
+    {
+      "id": "p6-sc-01",
+      "subject": "SCIENCE",
+      "q": "ما الغاز الذي نحتاجه للتنفس؟",
+      "choices": [
+        "الأكسجين",
+        "ثنائي أكسيد الكربون",
+        "الهيدروجين",
+        "الآزوت"
+      ]
+    },
+    {
+      "id": "p6-sc-02",
+      "subject": "SCIENCE",
+      "q": "كم يستغرق دوران الأرض حول الشمس؟",
+      "choices": [
+        "سنة تقريبا",
+        "يوما واحدا",
+        "شهرا واحدا",
+        "أسبوعا"
+      ]
+    },
+    {
+      "id": "p6-sc-03",
+      "subject": "SCIENCE",
+      "q": "ما وحدة قياس شدة التيار الكهربائي؟",
+      "choices": [
+        "الأمبير",
+        "الفولط",
+        "الواط",
+        "المتر"
+      ]
+    }
+  ]
+}

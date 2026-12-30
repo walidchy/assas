@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "grade": "P2",
+  "items": [
+    {
+      "id": "p2-fr-01",
+      "subject": "FRENCH",
+      "q": "Quel est le pluriel de « un livre » ?",
+      "choices": [
+        "des livres",
+        "des livre",
+        "un livres",
+        "les livre"
+      ],
+      "why": "Au pluriel, on ajoute souvent un « s »."
+    },
+    {
+      "id": "p2-fr-02",
+      "subject": "FRENCH",
+      "q": "Quel mot est le contraire de « grand » ?",
+      "choices": [
+        "petit",
+        "gros",
+        "long",
+        "haut"
+      ]
+    },
+    {
+      "id": "p2-fr-03",
+      "subject": "FRENCH",
+      "q": "Complète : « Le chat ___ du lait. »",
+      "choices": [
+        "boit",
+        "boire",
+        "bois",
+        "buvons"
+      ],
+      "why": "Il / elle boit."
+    },
+    {
+      "id": "p2-fr-04",
+      "subject": "FRENCH",
+      "q": "Quel jour vient après lundi ?",
+      "choices": [
+        "mardi",
+        "dimanche",
+        "jeudi",
+        "samedi"
+      ]
+    },
+    {
+      "id": "p2-ar-01",
+      "subject": "ARABIC",
+      "q": "ما جمع كلمة «ولد»؟",
+      "choices": [
+        "أولاد",
+        "ولدان",
+        "ولدات",
+        "والد"
+      ]
+    },
+    {
+      "id": "p2-ar-02",
+      "subject": "ARABIC",
+      "q": "ما عكس كلمة «ليل»؟",
+      "choices": [
+        "نهار",
+        "قمر",
+        "نوم",
+        "ظلام"
+      ]
+    },
+    {
+      "id": "p2-ar-03",
+      "subject": "ARABIC",
+      "q": "أي كلمة من هذه الكلمات فعل؟",
+      "choices": [
+        "يلعب",
+        "مدرسة",
+        "كتاب",
+        "جميل"
+      ],
+      "why": "الفعل يدل على عمل: يلعب."
+    },
+    {
+      "id": "p2-sc-01",
+      "subject": "SCIENCE",
+      "q": "كم فصلا في السنة؟",
+      "choices": [
+        "4",
+        "2",
+        "3",
+        "12"
+      ],
+      "why": "الخريف والشتاء والربيع والصيف."
+    },
+    {
+      "id": "p2-sc-02",
+      "subject": "SCIENCE",
+      "q": "أي حيوان من هذه الحيوانات يبيض؟",
+      "choices": [
+        "الدجاجة",
+        "البقرة",
+        "القط",
+        "الحصان"
+      ]
+    },
+    {
+      "id": "p2-sc-03",
+      "subject": "SCIENCE",
+      "q": "من أين تشرق الشمس؟",
+      "choices": [
+        "من الشرق",
+        "من الغرب",
+        "من الشمال",
+        "من الجنوب"
+      ]
+    }
+  ]
+}

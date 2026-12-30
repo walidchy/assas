@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "grade": "C1",
+  "items": [
+    {
+      "id": "c1-fr-01",
+      "subject": "FRENCH",
+      "q": "Quel est le mode du verbe dans « Il faut que tu viennes » ?",
+      "choices": [
+        "subjonctif",
+        "indicatif",
+        "impératif",
+        "conditionnel"
+      ]
+    },
+    {
+      "id": "c1-fr-02",
+      "subject": "FRENCH",
+      "q": "Quel est le COI dans « Il parle à son ami » ?",
+      "choices": [
+        "à son ami",
+        "Il",
+        "parle",
+        "son"
+      ],
+      "why": "Il parle à qui ? À son ami."
+    },
+    {
+      "id": "c1-fr-03",
+      "subject": "FRENCH",
+      "q": "Quel type de phrase est « Ferme la porte ! » ?",
+      "choices": [
+        "impérative",
+        "déclarative",
+        "interrogative",
+        "négative"
+      ]
+    },
+    {
+      "id": "c1-fr-04",
+      "subject": "FRENCH",
+      "q": "Quel est le pluriel de « un journal » ?",
+      "choices": [
+        "des journaux",
+        "des journals",
+        "des journeaux",
+        "des journal"
+      ]
+    },
+    {
+      "id": "c1-ar-01",
+      "subject": "ARABIC",
+      "q": "ما إعراب «مسرعًا» في «جاء الولد مسرعًا»؟",
+      "choices": [
+        "حال",
+        "نعت",
+        "مفعول به",
+        "تمييز"
+      ]
+    },
+    {
+      "id": "c1-ar-02",
+      "subject": "ARABIC",
+      "q": "ما نوع الأسلوب في «ما أجملَ الربيعَ!»؟",
+      "choices": [
+        "تعجب",
+        "استفهام",
+        "نداء",
+        "نفي"
+      ]
+    },
+    {
+      "id": "c1-ar-03",
+      "subject": "ARABIC",
+      "q": "ما المصدر من الفعل «كتب»؟",
+      "choices": [
+        "كتابة",
+        "كاتب",
+        "مكتوب",
+        "مكتب"
+      ]
+    },
+    {
+      "id": "c1-sc-01",
+      "subject": "SCIENCE",
+      "q": "Quelle est l'unité de la masse dans le système international ?",
+      "choices": [
+        "le kilogramme",
+        "le litre",
+        "le mètre",
+        "le newton"
+      ]
+    },
+    {
+      "id": "c1-sc-02",
+      "subject": "SCIENCE",
+      "q": "Quel organe permet les échanges gazeux chez l'être humain ?",
+      "choices": [
+        "les poumons",
+        "le cœur",
+        "l'estomac",
+        "le foie"
+      ]
+    },
+    {
+      "id": "c1-sc-03",
+      "subject": "SCIENCE",
+      "q": "À quelle température l'eau pure bout-elle à pression normale ?",
+      "choices": [
+        "100 °C",
+        "0 °C",
+        "50 °C",
+        "37 °C"
+      ]
+    }
+  ]
+}

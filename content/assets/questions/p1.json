@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "grade": "P1",
+  "items": [
+    {
+      "id": "p1-fr-01",
+      "subject": "FRENCH",
+      "q": "Quelle est la première lettre du mot « maman » ?",
+      "choices": [
+        "m",
+        "a",
+        "n",
+        "p"
+      ]
+    },
+    {
+      "id": "p1-fr-02",
+      "subject": "FRENCH",
+      "q": "Combien de lettres y a-t-il dans le mot « chat » ?",
+      "choices": [
+        "4",
+        "3",
+        "5",
+        "2"
+      ],
+      "why": "c - h - a - t"
+    },
+    {
+      "id": "p1-fr-03",
+      "subject": "FRENCH",
+      "q": "Quel mot désigne un animal ?",
+      "choices": [
+        "chat",
+        "table",
+        "stylo",
+        "porte"
+      ]
+    },
+    {
+      "id": "p1-fr-04",
+      "subject": "FRENCH",
+      "q": "De quelle couleur est le lait ?",
+      "choices": [
+        "blanc",
+        "noir",
+        "vert",
+        "rouge"
+      ]
+    },
+    {
+      "id": "p1-ar-01",
+      "subject": "ARABIC",
+      "q": "ما هو أول حرف في كلمة «باب»؟",
+      "choices": [
+        "ب",
+        "ا",
+        "ت",
+        "م"
+      ]
+    },
+    {
+      "id": "p1-ar-02",
+      "subject": "ARABIC",
+      "q": "كم حرفا في كلمة «قلم»؟",
+      "choices": [
+        "3",
+        "2",
+        "4",
+        "5"
+      ],
+      "why": "ق - ل - م"
+    },
+    {
+      "id": "p1-ar-03",
+      "subject": "ARABIC",
+      "q": "أي كلمة تدل على حيوان؟",
+      "choices": [
+        "قط",
+        "كرسي",
+        "قلم",
+        "باب"
+      ]
+    },
+    {
+      "id": "p1-ar-04",
+      "subject": "ARABIC",
+      "q": "ما عكس كلمة «كبير»؟",
+      "choices": [
+        "صغير",
+        "طويل",
+        "جميل",
+        "سريع"
+      ]
+    },
+    {
+      "id": "p1-sc-01",
+      "subject": "SCIENCE",
+      "q": "بأي عضو نرى؟",
+      "choices": [
+        "العين",
+        "الأذن",
+        "الأنف",
+        "اللسان"
+      ]
+    },
+    {
+      "id": "p1-sc-02",
+      "subject": "SCIENCE",
+      "q": "بأي عضو نسمع؟",
+      "choices": [
+        "الأذن",
+        "العين",
+        "اليد",
+        "الأنف"
+      ]
+    },
+    {
+      "id": "p1-sc-03",
+      "subject": "SCIENCE",
+      "q": "ماذا تحتاج النبتة لتعيش؟",
+      "choices": [
+        "الماء",
+        "الحليب",
+        "العصير",
+        "الزيت"
+      ]
+    }
+  ]
+}

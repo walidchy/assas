@@ -1,0 +1,323 @@
+package ma.assas.app.parent
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import ma.assas.app.R
+import ma.assas.app.data.AppEntry
+import ma.assas.app.guard.PinError
+import ma.assas.app.guard.rememberSecondsLeft
+import ma.assas.app.guard.textDirection
+import ma.assas.app.ui.AppPickerList
+import ma.assas.app.ui.AssasColors
+import ma.assas.app.ui.LanguageChips
+import ma.assas.app.ui.PinPad
+import ma.assas.app.ui.ScreenScaffold
+import ma.assas.app.ui.SectionCard
+import ma.assas.app.ui.StepperRow
+import ma.assas.app.util.AppLanguage
+import ma.assas.app.util.Clock
+import ma.assas.app.util.isGuardServiceEnabled
+import ma.assas.app.util.openAccessibilitySettings
+import ma.assas.app.util.setAppLanguage
+import ma.assas.core.model.Grade
+import ma.assas.core.model.Subject
+import ma.assas.core.state.AssasState
+import ma.assas.core.state.Rules
+import ma.assas.core.state.onDay
+
+@Composable
+private fun Body(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        content = content,
+    )
+}
+
+/** Asks for the parents' code before anything else is shown. */
+@Composable
+fun PinGate(error: PinError?, onPin: (String) -> Unit) {
+    ScreenScaffold(title = stringResource(R.string.parent_title)) { padding ->
+        val secondsLeft = rememberSecondsLeft((error as? PinError.Locked)?.untilMs ?: 0L)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(stringResource(R.string.pin_prompt), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            when {
+                secondsLeft > 0 -> Text(stringResource(R.string.pin_locked, secondsLeft), color = MaterialTheme.colorScheme.error)
+                error is PinError.Wrong -> Text(stringResource(R.string.pin_wrong), color = MaterialTheme.colorScheme.error)
+            }
+            PinPad(onComplete = onPin, enabled = secondsLeft == 0)
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(
+    state: AssasState,
+    onEnabled: (Boolean) -> Unit,
+    onApps: () -> Unit,
+    onRules: () -> Unit,
+    onReport: () -> Unit,
+) {
+    val context = LocalContext.current
+    var serviceOn by rememberSaveable { mutableStateOf(context.isGuardServiceEnabled()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { serviceOn = context.isGuardServiceEnabled() }
+    val today = state.onDay(Clock.today()).today
+
+    ScreenScaffold(title = stringResource(R.string.parent_title)) { padding ->
+        Body(padding) {
+            SectionCard {
+                Row(
+                    Modifier.toggleable(value = state.enabled, role = Role.Switch, onValueChange = onEnabled),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(if (state.enabled) R.string.status_on else R.string.status_off),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Switch(checked = state.enabled, onCheckedChange = null)
+                }
+            }
+
+            if (!serviceOn) {
+                SectionCard(title = stringResource(R.string.service_off_title)) {
+                    Text(stringResource(R.string.service_off_body))
+                    Button(onClick = { context.openAccessibilitySettings() }) {
+                        Text(stringResource(R.string.service_off_action))
+                    }
+                }
+            }
+
+            SectionCard(title = stringResource(R.string.today_title)) {
+                val cap = state.rules.dailyCapMinutes
+                Text(stringResource(R.string.today_minutes, today.earnedMinutes, cap))
+                LinearProgressIndicator(
+                    progress = { (today.earnedMinutes.toFloat() / cap).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = AssasColors.Green,
+                    trackColor = AssasColors.Soft,
+                )
+                Text(stringResource(R.string.today_answers, today.right, today.asked))
+            }
+
+            NavCard(
+                stringResource(R.string.nav_apps),
+                stringResource(R.string.nav_apps_count, state.lockedPackages.size),
+                onApps,
+            )
+            NavCard(stringResource(R.string.nav_rules), null, onRules)
+            NavCard(stringResource(R.string.nav_report), null, onReport)
+        }
+    }
+}
+
+@Composable
+private fun NavCard(title: String, detail: String?, onClick: () -> Unit) {
+    SectionCard(Modifier.clickable(role = Role.Button, onClick = onClick)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+fun AppsScreen(apps: List<AppEntry>?, selected: Set<String>, onToggle: (String) -> Unit, onBack: () -> Unit) {
+    ScreenScaffold(title = stringResource(R.string.nav_apps), onBack = onBack) { padding ->
+        AppPickerList(apps, selected, onToggle, Modifier.fillMaxSize(), contentPadding = padding)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun RulesScreen(
+    state: AssasState,
+    onRules: (Rules) -> Unit,
+    onProtect: (Boolean) -> Unit,
+    onGrade: (Grade) -> Unit,
+    onNewPin: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val rules = state.rules
+    ScreenScaffold(title = stringResource(R.string.nav_rules), onBack = onBack) { padding ->
+        Body(padding) {
+            SectionCard {
+                StepperRow(stringResource(R.string.rules_questions), rules.questionsPerUnlock, Rules.QUESTIONS_RANGE, 1) {
+                    onRules(rules.copy(questionsPerUnlock = it))
+                }
+                StepperRow(stringResource(R.string.rules_minutes), rules.minutesPerUnlock, Rules.MINUTES_RANGE, 5) {
+                    onRules(rules.copy(minutesPerUnlock = it))
+                }
+                StepperRow(stringResource(R.string.rules_cap), rules.dailyCapMinutes, Rules.CAP_RANGE, 15) {
+                    onRules(rules.copy(dailyCapMinutes = it))
+                }
+            }
+
+            SectionCard {
+                Row(
+                    Modifier.toggleable(value = state.protectSettings, role = Role.Switch, onValueChange = onProtect),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.rules_protect), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.rules_protect_hint), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Switch(checked = state.protectSettings, onCheckedChange = null)
+                }
+            }
+
+            SectionCard(title = stringResource(R.string.rules_grade)) {
+                val names = stringArrayResource(R.array.grade_names)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Grade.entries.forEachIndexed { i, grade ->
+                        FilterChip(selected = grade == state.grade, onClick = { onGrade(grade) }, label = { Text(names[i]) })
+                    }
+                }
+            }
+
+            SectionCard(title = stringResource(R.string.rules_language)) {
+                LanguageChips(AppLanguage.current(), ::setAppLanguage)
+            }
+
+            ChangePinCard(onNewPin)
+        }
+    }
+}
+
+/** Changing the code happens in place: the pad opens inside the card, twice, then closes. */
+@Composable
+private fun ChangePinCard(onNewPin: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var first by rememberSaveable { mutableStateOf<String?>(null) }
+    var message by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    SectionCard {
+        if (!open) {
+            OutlinedButton(onClick = { open = true; first = null; message = null }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.rules_change_pin))
+            }
+            message?.let { Text(stringResource(it)) }
+            return@SectionCard
+        }
+        Text(
+            stringResource(if (first == null) R.string.ob_pin_title else R.string.ob_pin_confirm),
+            fontWeight = FontWeight.Bold,
+        )
+        message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            PinPad(onComplete = { pin ->
+                val earlier = first
+                when {
+                    earlier == null -> { first = pin; message = null }
+                    earlier == pin -> { onNewPin(pin); open = false; message = R.string.rules_pin_changed }
+                    else -> { first = null; message = R.string.ob_pin_mismatch }
+                }
+            })
+        }
+        OutlinedButton(onClick = { open = false; message = null }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.action_cancel))
+        }
+    }
+}
+
+@Composable
+fun ReportScreen(state: AssasState, onBack: () -> Unit) {
+    val current = state.onDay(Clock.today())
+    ScreenScaffold(title = stringResource(R.string.nav_report), onBack = onBack) { padding ->
+        Body(padding) {
+            SectionCard(title = stringResource(R.string.report_today)) {
+                val labels = mapOf(
+                    Subject.MATH to R.string.subject_math,
+                    Subject.FRENCH to R.string.subject_french,
+                    Subject.ARABIC to R.string.subject_arabic,
+                    Subject.SCIENCE to R.string.subject_science,
+                )
+                if (current.today.asked == 0) Text(stringResource(R.string.report_empty))
+                for ((subject, label) in labels) {
+                    val tally = current.today.bySubject[subject] ?: continue
+                    Row {
+                        Text(stringResource(label), Modifier.weight(1f))
+                        Text(stringResource(R.string.report_tally, tally.right, tally.asked), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            SectionCard(title = stringResource(R.string.report_mistakes)) {
+                if (current.mistakes.isEmpty()) Text(stringResource(R.string.report_empty))
+                for (mistake in current.mistakes.take(12)) {
+                    // Shown as asked: Arabic, French or figures, each in its own direction.
+                    val direction = mistake.subject.textDirection()
+                    Column {
+                        Text(
+                            mistake.prompt,
+                            style = MaterialTheme.typography.bodyLarge.copy(textDirection = direction),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            mistake.answer,
+                            fontWeight = FontWeight.Bold,
+                            color = AssasColors.Green,
+                            style = MaterialTheme.typography.bodyLarge.copy(textDirection = direction),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+
+            SectionCard(title = stringResource(R.string.report_days)) {
+                if (current.history.isEmpty()) Text(stringResource(R.string.report_empty))
+                for (day in current.history.take(7)) {
+                    Text(stringResource(R.string.report_day_row, day.date, day.earnedMinutes, day.right, day.asked))
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,136 @@
+package ma.assas.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import ma.assas.app.guard.GuardScreen
+import ma.assas.app.guard.GuardUi
+import ma.assas.app.guard.PinError
+import ma.assas.app.onboarding.OnboardingFlow
+import ma.assas.app.parent.HomeScreen
+import ma.assas.app.parent.PinGate
+import ma.assas.app.parent.ReportScreen
+import ma.assas.app.parent.RulesScreen
+import ma.assas.app.ui.GuardTheme
+import ma.assas.app.ui.ParentTheme
+import ma.assas.core.model.Question
+import ma.assas.core.model.Subject
+import ma.assas.core.quiz.Quiz
+import ma.assas.core.state.AssasState
+import ma.assas.core.state.DayLog
+import ma.assas.core.state.Mistake
+import ma.assas.core.state.Tally
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+
+private const val PHONE = "w360dp-h760dp-xhdpi"
+
+/**
+ * Renders every screen on the JVM and saves a picture of it under build/screens.
+ * A screen that crashes while composing fails the test, in each of the three languages used here.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "ar-rMA-$PHONE")
+class ScreensTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun shoot(name: String, content: @Composable () -> Unit) {
+        compose.setContent(content)
+        compose.onRoot().captureRoboImage("build/screens/$name.png")
+    }
+
+    private fun guard(name: String, ui: GuardUi) = shoot(name) {
+        GuardTheme { GuardScreen(ui, onStart = {}, onAnswer = {}, onNext = {}, onPin = {}, onLeave = {}) }
+    }
+
+    private val french = Question(
+        id = "p4-fr-02",
+        subject = Subject.FRENCH,
+        prompt = "Quel est le pluriel de « un cheval » ?",
+        choices = listOf("des chevals", "des chevaux", "des chevaus", "des cheval"),
+        answerIndex = 1,
+        explanation = "-al devient souvent -aux.",
+    )
+    private val maths = Question("math:7 × 8 = ?", Subject.MATH, "7 × 8 = ?", listOf("54", "56", "63", "48"), 1, "7 × 8 = ?  →  56")
+    private val arabic = Question(
+        id = "p4-ar-01",
+        subject = Subject.ARABIC,
+        prompt = "في جملة «كتب التلميذ الدرس»، ما هو الفاعل؟",
+        choices = listOf("كتب", "الدرس", "التلميذ", "لا يوجد فاعل"),
+        answerIndex = 2,
+    )
+
+    private val today = LocalDate.now().toString()
+    private val busy = AssasState(
+        onboarded = true,
+        lockedPackages = setOf("a", "b", "c"),
+        today = DayLog(
+            date = today,
+            earnedMinutes = 30,
+            unlocks = 2,
+            bySubject = mapOf(Subject.MATH to Tally(5, 4), Subject.FRENCH to Tally(3, 1), Subject.ARABIC to Tally(2, 2)),
+        ),
+        history = listOf(
+            DayLog("2026-12-29", 45, 3, mapOf(Subject.MATH to Tally(9, 7))),
+            DayLog("2026-12-28", 60, 4, mapOf(Subject.SCIENCE to Tally(12, 10))),
+        ),
+        mistakes = listOf(
+            Mistake(Subject.FRENCH, french.prompt, french.answer, 0),
+            Mistake(Subject.MATH, maths.prompt, maths.answer, 0),
+            Mistake(Subject.ARABIC, arabic.prompt, arabic.answer, 0),
+        ),
+    )
+
+    @Test fun guardIntro() = guard("guard-1-intro", GuardUi.Intro(questions = 3, minutes = 15))
+
+    @Test fun guardQuestionMaths() = guard("guard-2-maths", GuardUi.Asking(Quiz.start(3, maths)))
+
+    @Test fun guardQuestionArabic() = guard("guard-3-arabic", GuardUi.Asking(Quiz.start(3, arabic).copy(correct = 1)))
+
+    @Test fun guardWrongAnswer() = guard("guard-4-wrong", GuardUi.Asking(Quiz.answer(Quiz.start(3, french), 0)))
+
+    @Test fun guardRightAnswer() = guard("guard-5-right", GuardUi.Asking(Quiz.answer(Quiz.start(3, maths), 1)))
+
+    @Test fun guardPassed() = guard("guard-6-passed", GuardUi.Passed(minutes = 15))
+
+    @Test fun guardCap() = guard("guard-7-cap", GuardUi.CapReached(earnedMinutes = 60))
+
+    @Test fun guardPin() = guard("guard-8-pin", GuardUi.ParentPin(PinError.Wrong))
+
+    @Test
+    @Config(qualifiers = "fr-$PHONE")
+    fun guardQuestionInFrench() = guard("guard-fr-question", GuardUi.Asking(Quiz.start(3, french)))
+
+    @Test
+    @Config(qualifiers = "en-$PHONE")
+    fun guardIntroInEnglish() = guard("guard-en-intro", GuardUi.Intro(questions = 3, minutes = 15))
+
+    @Test fun onboardingWelcome() = shoot("parent-1-welcome") {
+        ParentTheme { OnboardingFlow(AssasState(), apps = emptyList(), {}, {}, {}, {}, {}) }
+    }
+
+    @Test fun pinGate() = shoot("parent-2-pin") { ParentTheme { PinGate(error = null, onPin = {}) } }
+
+    @Test fun home() = shoot("parent-3-home") { ParentTheme { HomeScreen(busy, {}, {}, {}, {}) } }
+
+    @Test fun rules() = shoot("parent-4-rules") { ParentTheme { RulesScreen(busy, {}, {}, {}, {}, {}) } }
+
+    @Test fun report() = shoot("parent-5-report") { ParentTheme { ReportScreen(busy, onBack = {}) } }
+
+    @Test
+    @Config(qualifiers = "fr-$PHONE")
+    fun homeInFrench() = shoot("parent-fr-home") { ParentTheme { HomeScreen(busy, {}, {}, {}, {}) } }
+
+    @Test
+    @Config(qualifiers = "en-$PHONE")
+    fun reportInEnglish() = shoot("parent-en-report") { ParentTheme { ReportScreen(busy, onBack = {}) } }
+}

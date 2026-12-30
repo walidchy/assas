@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "grade": "P4",
+  "items": [
+    {
+      "id": "p4-fr-01",
+      "subject": "FRENCH",
+      "q": "Conjugue « finir » au présent : « Ils ___ »",
+      "choices": [
+        "finissent",
+        "finit",
+        "finissons",
+        "finis"
+      ],
+      "why": "Ils finissent."
+    },
+    {
+      "id": "p4-fr-02",
+      "subject": "FRENCH",
+      "q": "Quel est le pluriel de « un cheval » ?",
+      "choices": [
+        "des chevaux",
+        "des chevals",
+        "des chevaus",
+        "des cheval"
+      ],
+      "why": "-al devient souvent -aux."
+    },
+    {
+      "id": "p4-fr-03",
+      "subject": "FRENCH",
+      "q": "Dans « Sara mange une pomme », quel est le sujet ?",
+      "choices": [
+        "Sara",
+        "mange",
+        "une",
+        "pomme"
+      ],
+      "why": "Le sujet fait l'action."
+    },
+    {
+      "id": "p4-fr-04",
+      "subject": "FRENCH",
+      "q": "Quel mot est un adjectif ?",
+      "choices": [
+        "rapide",
+        "courir",
+        "maison",
+        "demain"
+      ]
+    },
+    {
+      "id": "p4-ar-01",
+      "subject": "ARABIC",
+      "q": "في جملة «كتب التلميذ الدرس»، ما هو الفاعل؟",
+      "choices": [
+        "التلميذ",
+        "كتب",
+        "الدرس",
+        "لا يوجد فاعل"
+      ],
+      "why": "الفاعل هو من قام بالفعل."
+    },
+    {
+      "id": "p4-ar-02",
+      "subject": "ARABIC",
+      "q": "ما مثنى كلمة «كتاب»؟",
+      "choices": [
+        "كتابان",
+        "كتب",
+        "كتابات",
+        "كاتبان"
+      ]
+    },
+    {
+      "id": "p4-ar-03",
+      "subject": "ARABIC",
+      "q": "ما ضد كلمة «الصدق»؟",
+      "choices": [
+        "الكذب",
+        "الأمانة",
+        "الشجاعة",
+        "الكرم"
+      ]
+    },
+    {
+      "id": "p4-sc-01",
+      "subject": "SCIENCE",
+      "q": "ماذا تمتص النباتات من الهواء لصنع غذائها؟",
+      "choices": [
+        "ثنائي أكسيد الكربون",
+        "الأكسجين",
+        "الآزوت",
+        "بخار الماء"
+      ]
+    },
+    {
+      "id": "p4-sc-02",
+      "subject": "SCIENCE",
+      "q": "ما العضو المسؤول عن التنفس عند الإنسان؟",
+      "choices": [
+        "الرئتان",
+        "المعدة",
+        "الكبد",
+        "الكليتان"
+      ]
+    },
+    {
+      "id": "p4-sc-03",
+      "subject": "SCIENCE",
+      "q": "عند أي درجة حرارة يتجمد الماء؟",
+      "choices": [
+        "0 درجة",
+        "100 درجة",
+        "50 درجة",
+        "10 درجات"
+      ]
+    }
+  ]
+}

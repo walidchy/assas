@@ -1,0 +1,14 @@
+{
+  "name": "assas-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing page, the game \"قنع العساس\" and its API",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

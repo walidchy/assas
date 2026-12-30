@@ -1,0 +1,31 @@
+# Roadmap
+
+The order matters: find out whether parents want this before building more.
+
+## 1. Test on a real phone (first)
+- Install the debug APK, turn the service on, lock two apps, check every gate result.
+- Try to escape as a child would: recents, split screen, notifications, uninstall, Settings.
+- Repeat on one Xiaomi or Oppo phone, where battery savers kill services.
+
+## 2. Find out whether parents want it
+- Deploy `web/` on Vercel, set the variables in `web/.env.example`.
+- Record the short video, run it with a small ad budget, send people to the landing page.
+- Read the count at `/api/stats`. Working target, a guess and not a measured threshold:
+  about 50 parents leaving a number in two weeks.
+
+## 3. Only if step 2 works
+- Have a teacher review the question bank; grow it per grade and per subject.
+- Closed test on Google Play (see `PLAY_STORE.md`).
+- Payment on the website, not in the app (see `PLAY_STORE.md`). The provider is not chosen.
+- Harder lock: device-owner setup, per-brand battery instructions.
+- Several children on one phone, a weekly summary for the parent.
+
+## Decisions waiting for the owner
+- License for the repository.
+- Price and what stays free.
+- Who answers deletion requests for phone numbers, and the CNDP declaration (below).
+
+## Law: phone numbers
+Parents' phone numbers are personal data under Moroccan law 09-08, overseen by the CNDP. Before
+running ads that collect numbers, check with the CNDP whether this collection must be declared.
+This file is not legal advice.

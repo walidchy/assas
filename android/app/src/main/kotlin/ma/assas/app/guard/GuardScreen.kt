@@ -1,0 +1,308 @@
+package ma.assas.app.guard
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import ma.assas.app.R
+import ma.assas.app.ui.AssasColors
+import ma.assas.app.ui.GuardFigure
+import ma.assas.app.ui.GuardMood
+import ma.assas.app.ui.PinPad
+import ma.assas.app.util.Clock
+import ma.assas.core.model.Subject
+import ma.assas.core.quiz.Outcome
+import ma.assas.core.quiz.QuizState
+
+@Composable
+fun GuardScreen(
+    ui: GuardUi,
+    onStart: () -> Unit,
+    onAnswer: (Int) -> Unit,
+    onNext: () -> Unit,
+    onPin: (String) -> Unit,
+    onLeave: () -> Unit,
+) {
+    val mood = when (ui) {
+        is GuardUi.Asking -> when (ui.quiz.outcome) {
+            Outcome.Correct -> GuardMood.HAPPY
+            is Outcome.Wrong -> GuardMood.NO
+            null -> GuardMood.ASKING
+        }
+        is GuardUi.Passed -> GuardMood.LAUGH
+        is GuardUi.ParentPin -> if (ui.accepted) GuardMood.HAPPY else GuardMood.ASKING
+        else -> GuardMood.STERN
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        GuardFigure(mood, Modifier.height(190.dp))
+        Spacer(Modifier.height(4.dp))
+
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 520.dp),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(
+                    stringResource(R.string.guard_name),
+                    color = AssasColors.Cream,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(AssasColors.Green)
+                        .padding(horizontal = 12.dp, vertical = 2.dp),
+                )
+                when (ui) {
+                    GuardUi.Loading -> Unit
+                    is GuardUi.Intro -> Intro(ui, onStart, onLeave)
+                    is GuardUi.Asking -> Asking(ui.quiz, onAnswer, onNext)
+                    is GuardUi.Passed -> Speech(stringResource(R.string.guard_pass, ui.minutes))
+                    is GuardUi.CapReached -> {
+                        Speech(stringResource(R.string.guard_cap, ui.earnedMinutes))
+                        PrimaryButton(stringResource(R.string.action_ok), onLeave)
+                    }
+                    is GuardUi.ParentPin -> ParentPin(ui, onPin, onLeave)
+                }
+            }
+        }
+    }
+}
+
+/** What the guard says. Announced by screen readers each time it changes. */
+@Composable
+private fun Speech(text: String) {
+    Text(
+        text,
+        fontSize = 20.sp,
+        lineHeight = 29.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+private fun PrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = AssasColors.Led, contentColor = AssasColors.OnLed),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp),
+    ) { Text(label, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+private fun QuietButton(label: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = AssasColors.Ink),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+    ) { Text(label, fontSize = 16.sp) }
+}
+
+@Composable
+private fun Intro(ui: GuardUi.Intro, onStart: () -> Unit, onLeave: () -> Unit) {
+    val stops = stringArrayResource(R.array.guard_stop)
+    val pick by remember { mutableIntStateOf(stops.indices.random()) }
+    Speech(stops[pick] + " " + stringResource(R.string.guard_intro, ui.questions, ui.minutes))
+    PrimaryButton(stringResource(R.string.guard_start), onStart)
+    QuietButton(stringResource(R.string.guard_not_now), onLeave)
+}
+
+@Composable
+private fun Asking(quiz: QuizState, onAnswer: (Int) -> Unit, onNext: () -> Unit) {
+    val q = quiz.current
+    val outcome = quiz.outcome
+    val direction = q.subject.textDirection()
+    val praise = stringArrayResource(R.array.guard_praise)
+
+    Bolts(done = quiz.correct, total = quiz.needed)
+
+    Speech(
+        when (outcome) {
+            null -> stringResource(R.string.guard_progress, (quiz.correct + 1).coerceAtMost(quiz.needed), quiz.needed)
+            Outcome.Correct -> praise[quiz.correct % praise.size]
+            is Outcome.Wrong -> stringResource(R.string.guard_wrong, isolate(q.answer))
+        },
+    )
+
+    Text(
+        q.prompt,
+        fontSize = 26.sp,
+        lineHeight = 36.sp,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.headlineSmall.copy(textDirection = direction),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (row in q.choices.indices.chunked(2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (i in row) {
+                    val isRight = i == q.answerIndex
+                    val picked = (outcome as? Outcome.Wrong)?.pickedIndex == i
+                    val colors = when {
+                        outcome != null && isRight -> AssasColors.Led to AssasColors.OnLed
+                        picked -> AssasColors.Wrong to Color.White
+                        else -> AssasColors.Green to AssasColors.Cream
+                    }
+                    Button(
+                        onClick = { onAnswer(i) },
+                        enabled = outcome == null,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.first,
+                            contentColor = colors.second,
+                            disabledContainerColor = colors.first,
+                            disabledContentColor = colors.second,
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 60.dp),
+                    ) {
+                        Text(
+                            q.choices[i],
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyLarge.copy(textDirection = direction),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (outcome is Outcome.Wrong) {
+        q.explanation?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = direction),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        PrimaryButton(stringResource(R.string.guard_continue), onNext)
+    }
+}
+
+/** One bolt on the door per question still to answer. */
+@Composable
+private fun Bolts(done: Int, total: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.semantics(mergeDescendants = true) { }) {
+        repeat(total) { i ->
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(if (i < done) AssasColors.Green else AssasColors.Soft),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ParentPin(ui: GuardUi.ParentPin, onPin: (String) -> Unit, onLeave: () -> Unit) {
+    if (ui.accepted) {
+        Speech(stringResource(R.string.guard_pin_ok))
+        return
+    }
+    val lockedUntil = (ui.error as? PinError.Locked)?.untilMs ?: 0L
+    val secondsLeft = rememberSecondsLeft(lockedUntil)
+
+    Speech(stringResource(R.string.guard_pin_title))
+    Text(
+        when {
+            secondsLeft > 0 -> stringResource(R.string.pin_locked, secondsLeft)
+            ui.error is PinError.Wrong -> stringResource(R.string.pin_wrong)
+            else -> stringResource(R.string.guard_pin_body)
+        },
+        color = if (ui.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        PinPad(onComplete = onPin, enabled = secondsLeft == 0)
+    }
+    QuietButton(stringResource(R.string.action_back), onLeave)
+}
+
+/**
+ * Questions are written in the language they are taught in, so the text picks its own direction.
+ * Arithmetic has no letters to go by and must always read left to right: 7 × 8 = ?
+ */
+fun Subject.textDirection(): TextDirection =
+    if (this == Subject.MATH) TextDirection.Ltr else TextDirection.Content
+
+/** Keeps a French or numeric answer in one piece when it sits inside an Arabic sentence. */
+private fun isolate(text: String) = "\u2068$text\u2069"
+
+/** Counts down to [untilMs], one tick per second; 0 when the wait is over. */
+@Composable
+fun rememberSecondsLeft(untilMs: Long): Int {
+    var now by remember { mutableLongStateOf(Clock.nowMs()) }
+    LaunchedEffect(untilMs) {
+        now = Clock.nowMs()
+        while (now < untilMs) {
+            delay(500)
+            now = Clock.nowMs()
+        }
+    }
+    return if (untilMs > now) ((untilMs - now + 999) / 1000).toInt() else 0
+}

@@ -1,0 +1,82 @@
+package ma.assas.app.guard
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import ma.assas.app.container
+import ma.assas.app.ui.GuardTheme
+import ma.assas.app.util.goHome
+import ma.assas.core.rules.GateDecision
+
+/**
+ * The guard in front of a locked app. It closes only when the child has passed the quiz
+ * (or a parent typed the code); any other way out leads to the home screen, never into the app.
+ */
+class GuardActivity : AppCompatActivity() {
+
+    private val viewModel: GuardViewModel by viewModels {
+        viewModelFactory { initializer { GuardViewModel(container) } }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        viewModel.show(decisionOf(intent))
+
+        setContent {
+            GuardTheme {
+                val ui by viewModel.ui.collectAsStateWithLifecycle()
+                val release by viewModel.release.collectAsStateWithLifecycle()
+
+                LaunchedEffect(release) { if (release) finish() }
+                BackHandler { leave() }
+
+                GuardScreen(
+                    ui = ui,
+                    onStart = viewModel::startQuiz,
+                    onAnswer = viewModel::answer,
+                    onNext = viewModel::nextQuestion,
+                    onPin = viewModel::submitPin,
+                    onLeave = ::leave,
+                )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.show(decisionOf(intent))
+    }
+
+    private fun leave() {
+        goHome()
+        finish()
+    }
+
+    private fun decisionOf(intent: Intent): GateDecision =
+        intent.getStringExtra(EXTRA_DECISION)
+            ?.let { name -> GateDecision.entries.firstOrNull { it.name == name } }
+            ?: GateDecision.ASK_QUESTIONS
+
+    companion object {
+        private const val EXTRA_DECISION = "decision"
+        private const val EXTRA_PACKAGE = "package"
+
+        fun intent(context: Context, lockedPackage: String, decision: GateDecision): Intent =
+            Intent(context, GuardActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .putExtra(EXTRA_PACKAGE, lockedPackage)
+                .putExtra(EXTRA_DECISION, decision.name)
+    }
+}

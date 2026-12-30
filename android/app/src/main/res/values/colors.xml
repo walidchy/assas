@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#FDECCB</color>
+    <color name="wall">#8A3A26</color>
+    <color name="night">#1B1036</color>
+    <color name="led">#D9FF5C</color>
+    <color name="hood">#6B3320</color>
+    <color name="face">#0C1A18</color>
+</resources>

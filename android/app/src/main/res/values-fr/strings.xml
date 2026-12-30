@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Assas</string>
+    <string name="a11y_service_label">Le gardien Assas</string>
+    <string name="a11y_service_description">Assas utilise ce service pour une seule chose : savoir quelle application passe au premier plan, afin que le gardien pose des questions d\'école avant les applications choisies par un parent. Il ne lit pas l\'écran, n\'enregistre pas la saisie et n\'envoie rien hors de ce téléphone.</string>
+
+    <string name="action_next">Suivant</string>
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_ok">OK</string>
+
+    <string-array name="grade_names">
+        <item>1re année primaire</item>
+        <item>2e année primaire</item>
+        <item>3e année primaire</item>
+        <item>4e année primaire</item>
+        <item>5e année primaire</item>
+        <item>6e année primaire</item>
+        <item>1re année collège</item>
+        <item>2e année collège</item>
+        <item>3e année collège</item>
+    </string-array>
+
+    <string name="subject_math">Maths</string>
+    <string name="subject_french">Français</string>
+    <string name="subject_arabic">Arabe</string>
+    <string name="subject_science">Sciences</string>
+
+    <string name="ob_welcome_title">Voici le gardien</string>
+    <string name="ob_welcome_body">Assas se tient devant les applications que vous choisissez sur le téléphone de votre enfant. Pour entrer, l\'enfant répond à quelques questions de son niveau scolaire. Une série juste lui donne quelques minutes de jeu.</string>
+    <string name="ob_language">Langue</string>
+    <string name="ob_pin_title">Choisissez un code parents</string>
+    <string name="ob_pin_body">4 à 6 chiffres. Seul ce code permet de changer les règles ou d\'arrêter le gardien.</string>
+    <string name="ob_pin_confirm">Tapez-le encore une fois</string>
+    <string name="ob_pin_mismatch">Les deux codes sont différents. Recommencez.</string>
+    <string name="ob_grade_title">En quelle classe est votre enfant ?</string>
+    <string name="ob_grade_body">Les questions suivent le niveau scolaire. Vous pourrez le changer plus tard.</string>
+    <string name="ob_apps_title">Quelles applications le gardien doit-il surveiller ?</string>
+    <string name="ob_apps_body">Choisissez celles qui prennent le plus de temps : vidéos, jeux, messagerie.</string>
+    <string name="ob_apps_none">Choisissez au moins une application.</string>
+    <string name="ob_access_title">Laissez le gardien voir quelle application est ouverte</string>
+    <string name="ob_access_body">Assas a besoin du service Accessibilité d\'Android. Voici exactement ce qu\'il en fait :</string>
+    <string name="ob_access_point_1">Il apprend le nom de l\'application qui passe au premier plan, pour savoir quand intervenir.</string>
+    <string name="ob_access_point_2">Il ne lit ni l\'écran, ni les messages, ni les mots de passe.</string>
+    <string name="ob_access_point_3">Rien ne sort de ce téléphone. Il n\'y a ni compte ni serveur.</string>
+    <string name="ob_access_agree">J\'accepte, ouvrir les réglages</string>
+    <string name="ob_access_howto">Dans la liste, touchez « Le gardien Assas » et activez-le. Puis revenez ici.</string>
+    <string name="ob_access_enabled">Le gardien est à son poste.</string>
+    <string name="ob_finish">Terminer</string>
+
+    <string name="guard_name">Assas</string>
+    <string-array name="guard_stop">
+        <item>Stop ! Où vas-tu ? Cette porte ne s\'ouvre pas avec un sourire.</item>
+        <item>Stop ! Le jeu vient après les devoirs. C\'est la règle, moi je garde seulement la porte.</item>
+        <item>Attends ! Tes amis peuvent patienter un peu, ils ne vont pas s\'enfuir.</item>
+    </string-array>
+    <string name="guard_intro">Réponds à %1$d questions et je te laisse passer %2$d minutes.</string>
+    <string name="guard_start">Vas-y, interroge-moi</string>
+    <string name="guard_not_now">Pas maintenant</string>
+    <string name="guard_progress">Question %1$d sur %2$d</string>
+    <string-array name="guard_praise">
+        <item>Juste ! Un verrou a sauté.</item>
+        <item>Bravo !</item>
+        <item>Bien ! Continue comme ça.</item>
+    </string-array>
+    <string name="guard_wrong">Non, pas celle-là. La réponse est %1$s. Je te la reposerai plus tard.</string>
+    <string name="guard_continue">Compris, la suite</string>
+    <string name="guard_pass">Passe, champion ! Tu as %1$d minutes, et je compte.</string>
+    <string name="guard_cap">C\'est tout pour aujourd\'hui : tu as gagné %1$d minutes. Reviens demain, je serai là.</string>
+    <string name="guard_pin_title">Réservé aux parents</string>
+    <string name="guard_pin_body">Cet écran s\'ouvre avec le code parents.</string>
+    <string name="guard_pin_ok">Allez-y. Vous avez 5 minutes.</string>
+
+    <string name="pin_prompt">Code parents</string>
+    <string name="pin_wrong">Code incorrect.</string>
+    <string name="pin_locked">Trop d\'essais. Attendez %1$d secondes.</string>
+    <string name="pin_delete">Effacer</string>
+
+    <string name="parent_title">Parents</string>
+    <string name="status_on">Le gardien est à son poste</string>
+    <string name="status_off">Le gardien se repose</string>
+    <string name="service_off_title">Le gardien ne voit pas les applications</string>
+    <string name="service_off_body">Le service Accessibilité est désactivé : rien n\'est verrouillé pour l\'instant.</string>
+    <string name="service_off_action">L\'activer</string>
+    <string name="today_title">Aujourd\'hui</string>
+    <string name="today_minutes">%1$d minutes jouées sur %2$d</string>
+    <string name="today_answers">%1$d bonnes réponses sur %2$d questions</string>
+    <string name="nav_apps">Applications verrouillées</string>
+    <string name="nav_apps_count">%1$d choisies</string>
+    <string name="nav_rules">Règles</string>
+    <string name="nav_report">Rapport</string>
+
+    <string name="rules_questions">Questions pour ouvrir la porte</string>
+    <string name="rules_minutes">Minutes gagnées à chaque fois</string>
+    <string name="rules_cap">Limite par jour, en minutes</string>
+    <string name="rules_protect">Demander le code pour les Réglages et la désinstallation</string>
+    <string name="rules_protect_hint">Sans cela, un enfant peut arrêter le gardien depuis les réglages du téléphone.</string>
+    <string name="rules_grade">Classe</string>
+    <string name="rules_language">Langue</string>
+    <string name="rules_change_pin">Changer le code</string>
+    <string name="rules_pin_changed">Le code a été changé.</string>
+
+    <string name="report_today">Aujourd\'hui, par matière</string>
+    <string name="report_days">Derniers jours</string>
+    <string name="report_day_row">%1$s · %2$d min · %3$d/%4$d</string>
+    <string name="report_mistakes">À réviser</string>
+    <string name="report_empty">Rien pour l\'instant.</string>
+    <string name="report_tally">%1$d/%2$d</string>
+</resources>
