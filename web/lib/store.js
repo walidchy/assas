@@ -7,8 +7,9 @@
  * on restart: `durable` tells the caller which one it got.
  */
 export function createStore(env = process.env, fetchImpl = fetch) {
-  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
-  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
+  const useKV = env.KV_REST_API_URL && env.KV_REST_API_TOKEN;
+  const url = useKV ? env.KV_REST_API_URL : env.UPSTASH_REDIS_REST_URL;
+  const token = useKV ? env.KV_REST_API_TOKEN : env.UPSTASH_REDIS_REST_TOKEN;
   return url && token ? upstashStore(url.replace(/\/$/, ""), token, fetchImpl) : memoryStore();
 }
 
