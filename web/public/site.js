@@ -153,7 +153,7 @@ form.addEventListener("submit", async (event) => {
     const body = await response.json().catch(() => ({}));
     if (response.ok && body.ok) {
       tell(body.already ? "already" : "ok", true);
-      if (!body.already) form.reset();
+      form.reset();
     } else {
       tell(body.error);
       if (body.error === "invalid_phone") queueMicrotask(() => $("#phone").focus());
