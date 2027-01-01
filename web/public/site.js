@@ -141,8 +141,11 @@ form.addEventListener("submit", async (event) => {
   for (const field of fields) field.disabled = true;
   button.disabled = true;
   button.textContent = MESSAGES[lang].sending;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch("/api/signup", {
+      signal: controller.signal,
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ phone, grade: $("#grade").value, lang, consent: true }),
@@ -157,6 +160,7 @@ form.addEventListener("submit", async (event) => {
   } catch {
     tell("failed");
   } finally {
+    clearTimeout(timer);
     for (const field of fields) field.disabled = false;
     button.disabled = false;
     button.textContent = lang === "fr" ? FR.su_send : AR.su_send;
