@@ -44,8 +44,8 @@ export function createHandler({ store, env = process.env, now = () => new Date()
         lang: LANGS.includes(body.lang) ? body.lang : "ar",
       });
       return json(res, 200, { ok: true, already: !isNew });
-    } catch (error) {
-      console.error("signup: store failed", error);
+    } catch {
+      console.error("signup: store failed");
       return json(res, 503, { error: "unavailable" });
     }
   };
