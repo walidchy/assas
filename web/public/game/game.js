@@ -123,6 +123,7 @@ const again=i=>{S.door=null;knock(i)};
 /* ---------- the guard's mind lives on the server; the page only keeps the score ---------- */
 async function ask(t){
  const controller=pendingGuard=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),30000);
  const d=DOORS[S.door];
  try{
   const r=await fetch('/api/guard',{signal:controller.signal,method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({door:S.door,trust:S.trust,sips:S.sips,hi:S.hi,log:S.log,line:t})});
@@ -132,7 +133,7 @@ async function ask(t){
   const v=await r.json();
   if(!v||typeof v.reply!=='string'||!v.reply.trim())return{miss:'again'};
   return{reply:v.reply.trim().slice(0,280),delta:Math.max(-20,Math.min(d.max,Math.round(Number(v.delta)||0))),opens:v.opens===true,mood:MOODS.includes(v.mood)?v.mood:'stern'};
- }catch{return{miss:'again'}}finally{if(pendingGuard===controller)pendingGuard=null}
+ }catch{return{miss:'again'}}finally{clearTimeout(timeout);if(pendingGuard===controller)pendingGuard=null}
 }
 
 /* ---------- speaking to him (where the browser can listen) ---------- */
