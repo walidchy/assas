@@ -143,15 +143,16 @@ function stopMic(){const old=rec;rec=null;setListening(false);
  try{old.abort()}catch{}}
 function startMic(){
  try{
+  if(rec)return;
   rec=new SR();rec.lang='ar-MA';rec.interimResults=true;
   rec.onresult=e=>{let heard='';for(const r of e.results)heard+=r[0].transcript;if(field&&!S.busy)field.value=`${said} ${heard}`.trim().slice(0,LINE_MAX)};
-  rec.onstart=()=>setListening(true);rec.onend=()=>setListening(false);
+  rec.onstart=()=>setListening(true);rec.onend=()=>{rec=null;setListening(false)};
   rec.onerror=e=>{setListening(false);if(e.error==='not-allowed'||e.error==='service-not-allowed')$('#mic')?.remove()};
   rec.start();
- }catch{setListening(false)}
+ }catch{stopMic()}
 }
 function micButton(){
- const b=btn('','',()=>{if(listening)return stopMic();said=field?field.value.trim():'';startMic()});
+ const b=btn('','',()=>{if(rec)return stopMic();said=field?field.value.trim():'';startMic()});
  b.id='mic';b.setAttribute('aria-label','هضر بصوتك');b.setAttribute('aria-pressed',listening);
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';return b}
 
