@@ -85,6 +85,7 @@ const MESSAGES = {
 /* ---------- language ---------- */
 const nodes = [...document.querySelectorAll("[data-i18n]")];
 const AR = Object.fromEntries(nodes.map((n) => [n.dataset.i18n, n.textContent]));
+let feedback;
 let lang = "ar";
 
 function setLang(next) {
@@ -93,6 +94,7 @@ function setLang(next) {
   for (const n of nodes) n.textContent = dict[n.dataset.i18n] ?? AR[n.dataset.i18n];
   document.documentElement.lang = lang === "fr" ? "fr" : "ary";
   document.documentElement.dir = lang === "fr" ? "ltr" : "rtl";
+  if (feedback) tell(...feedback);
   document.title = MESSAGES[lang].title;
   const toggle = $("#lang");
   toggle.textContent = MESSAGES[lang].toggle;
@@ -115,6 +117,7 @@ $("#h-stars").innerHTML = Array.from({ length: 26 }, (_, i) =>
 const form = $("#signup-form"), msg = $("#msg"), button = form.querySelector("button");
 
 function tell(key, good = false) {
+  feedback = [key, good];
   msg.hidden = false;
   msg.className = "msg " + (good ? "ok" : "bad");
   msg.textContent = MESSAGES[lang][key] ?? MESSAGES[lang].failed;
