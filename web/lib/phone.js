@@ -9,7 +9,7 @@
 export function normalizePhone(input) {
   if (typeof input !== "string") return null;
   // Arabic-Indic digits are common on Arabic keyboards.
-  const western = input.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  const western = input.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15));
   let digits = western.replace(/[\s().-]/g, "");
   if (digits.startsWith("00")) digits = "+" + digits.slice(2);
 
