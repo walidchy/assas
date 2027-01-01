@@ -35,10 +35,15 @@ export function createHandler({ store, env = process.env, fetchImpl = fetch, now
     try {
       const hourBucket = Math.floor(date.getTime() / (HOUR * 1000));
       const mine = await store.hit(`assas:rl:guard:${clientIp(req)}:${hourBucket}`, HOUR);
-      if (mine > ipHourly) return json(res, 429, { error: "rate_limited" });
+      const limited = seconds => {
+        const remaining = seconds - Math.floor(date.getTime() / 1000) % seconds;
+        res.setHeader("retry-after", String(remaining));
+        return json(res, 429, { error: "rate_limited" });
+      };
+      if (mine > ipHourly) return limited(HOUR);
 
       const today = await store.hit(`assas:guard:day:${utcDay(date)}`, 48 * HOUR);
-      if (today > dailyCap) return json(res, 429, { error: "rate_limited" });
+      if (today > dailyCap) return limited(24 * HOUR);
     } catch (error) {
       // If the counters are down, the budget is unprotected: better a tired guard than a surprise bill.
       console.error("guard: store unavailable", error);
