@@ -77,7 +77,8 @@ function show(...nodes){const had=acts.contains(document.activeElement);field=nu
 const pair=(...b)=>{const w=el('div','two');w.append(...b);return w};
 const me=t=>{const p=$('#me');p.hidden=!t;p.textContent=t?`«${t}»`:''};
 const cta=()=>{const a=el('a','cta',CTA);a.href='/#signup';return a};
-function reset(){S.run++;S.busy=false;stopMic();S.door=null;me('');$('#meter').hidden=true;scene.classList.remove('busy','waiting');for(const d of doors){d.classList.remove('sel','open');d.querySelectorAll('.off').forEach(b=>b.classList.remove('off'))}$('#tea').style.setProperty('--t',1);$('#tea').classList.remove('dry');marks()}
+let pendingGuard;
+function reset(){pendingGuard?.abort();S.run++;S.busy=false;stopMic();S.door=null;me('');$('#meter').hidden=true;scene.classList.remove('busy','waiting');for(const d of doors){d.classList.remove('sel','open');d.querySelectorAll('.off').forEach(b=>b.classList.remove('off'))}$('#tea').style.setProperty('--t',1);$('#tea').classList.remove('dry');marks()}
 function idle(){
  reset();scene.dataset.side='mid';pose('sleep','sleep');quiet(HELLO);S.view=idle;
  show(el('p','note','كتب بالعربية ولا بالحروف اللاتينية، بجوج كيفهمهم.'));
@@ -121,16 +122,17 @@ const again=i=>{S.door=null;knock(i)};
 
 /* ---------- the guard's mind lives on the server; the page only keeps the score ---------- */
 async function ask(t){
+ const controller=pendingGuard=new AbortController();
  const d=DOORS[S.door];
  try{
-  const r=await fetch('/api/guard',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({door:S.door,trust:S.trust,sips:S.sips,hi:S.hi,log:S.log,line:t})});
+  const r=await fetch('/api/guard',{signal:controller.signal,method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({door:S.door,trust:S.trust,sips:S.sips,hi:S.hi,log:S.log,line:t})});
   if(r.status===429)return{miss:'tired'};
   if(r.status===503)return{miss:'off'};
   if(!r.ok)return{miss:'again'};
   const v=await r.json();
   if(!v||typeof v.reply!=='string'||!v.reply.trim())return{miss:'again'};
   return{reply:v.reply.trim().slice(0,280),delta:Math.max(-20,Math.min(d.max,Math.round(Number(v.delta)||0))),opens:v.opens===true,mood:MOODS.includes(v.mood)?v.mood:'stern'};
- }catch{return{miss:'again'}}
+ }catch{return{miss:'again'}}finally{if(pendingGuard===controller)pendingGuard=null}
 }
 
 /* ---------- speaking to him (where the browser can listen) ---------- */
