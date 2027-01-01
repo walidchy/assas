@@ -137,7 +137,10 @@ async function ask(t){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,listening=false;
 function setListening(on){listening=on;$('#mic')?.setAttribute('aria-pressed',on)}
-function stopMic(){if(rec&&listening)try{rec.stop()}catch{}}
+function stopMic(){const old=rec;rec=null;setListening(false);
+ if(!old)return;
+ old.onstart=old.onend=old.onerror=old.onresult=null;
+ try{old.abort()}catch{}}
 function startMic(){
  try{
   rec=new SR();rec.lang='ar-MA';rec.interimResults=true;
