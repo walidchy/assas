@@ -141,6 +141,7 @@ function stopMic(){const old=rec;rec=null;setListening(false);
  if(!old)return;
  old.onstart=old.onend=old.onerror=old.onresult=null;
  try{old.abort()}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()});
 function startMic(){
  try{
   if(rec)return;
