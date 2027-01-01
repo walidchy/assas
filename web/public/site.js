@@ -94,6 +94,8 @@ function setLang(next) {
   for (const n of nodes) n.textContent = dict[n.dataset.i18n] ?? AR[n.dataset.i18n];
   document.documentElement.lang = lang === "fr" ? "fr" : "ary";
   document.documentElement.dir = lang === "fr" ? "ltr" : "rtl";
+  const pending = $("#signup-form button:disabled");
+  if (pending) pending.textContent = MESSAGES[lang].sending;
   if (feedback) tell(...feedback);
   document.title = MESSAGES[lang].title;
   const toggle = $("#lang");
