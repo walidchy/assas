@@ -156,6 +156,8 @@ form.addEventListener("submit", async (event) => {
       if (!body.already) form.reset();
     } else {
       tell(body.error);
+      if (body.error === "invalid_phone") queueMicrotask(() => $("#phone").focus());
+      if (body.error === "consent_required") queueMicrotask(() => $("#consent").focus());
     }
   } catch {
     tell("failed");
