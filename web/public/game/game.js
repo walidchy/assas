@@ -165,7 +165,7 @@ function setMute(m){S.muted=m;const b=$('#mute');b.setAttribute('aria-pressed',m
 $('#mute').onclick=()=>setMute(!S.muted);
 $('#share').onclick=async e=>{
  const b=e.currentTarget,url=location.origin+'/game',text='واش تقدر تقنع العساس يحل ليك الباب؟';
- try{if(navigator.share)await navigator.share({title:'قنع العساس',text,url});else{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent='تنسخ الرابط';setTimeout(()=>{b.textContent='شارك'},2000)}}catch{}
+ try{if(navigator.share)await navigator.share({title:'قنع العساس',text,url});else{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent='تنسخ الرابط';setTimeout(()=>{b.textContent='شارك'},2000)}}catch(error){if(error.name!=='AbortError')window.prompt('نسخ الرابط',url)}
 };
 $('#guard').onclick=()=>{if(S.view===idle){pose('ask','wink');say('شكون؟ دق على الباب، ماشي عليا.')}};
 doors.forEach((d,i)=>{d.onclick=()=>knock(i);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();knock(i)}}});
