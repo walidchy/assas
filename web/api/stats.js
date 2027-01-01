@@ -24,9 +24,13 @@ export function createHandler({ store, env = process.env, now = () => new Date()
     if (!expected || !given || !sameKey(given, expected)) return json(res, 401, { error: "unauthorized" });
 
     try {
+      const [signups, guardCallsToday] = await Promise.all([
+        store.setSize(SIGNUPS_KEY),
+        store.count(`assas:guard:day:${utcDay(now())}`),
+      ]);
       return json(res, 200, {
-        signups: await store.setSize(SIGNUPS_KEY),
-        guardCallsToday: await store.count(`assas:guard:day:${utcDay(now())}`),
+        signups,
+        guardCallsToday,
         durableStore: store.durable,
       });
     } catch (error) {
