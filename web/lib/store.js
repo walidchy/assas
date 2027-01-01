@@ -23,8 +23,10 @@ function upstashStore(url, token, fetchImpl) {
     });
     if (!response.ok) throw new Error(`store answered ${response.status}`);
     const results = await response.json();
-    const failed = results.find((r) => r.error);
-    if (failed) throw new Error(`store error: ${failed.error}`);
+    if (!Array.isArray(results) || results.length !== commands.length ||
+        results.some(row => !row || row.error || !Object.hasOwn(row, "result"))) {
+      throw new Error("Invalid Redis pipeline response");
+    }
     return results.map((r) => r.result);
   }
 
@@ -36,6 +38,7 @@ function upstashStore(url, token, fetchImpl) {
         ["INCR", key],
         ["EXPIRE", key, ttlSeconds, "NX"],
       ]);
+      if (!Number.isSafeInteger(count) || count < 1) throw new Error("Invalid counter");
       return count;
     },
     async count(key) {
