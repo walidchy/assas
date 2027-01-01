@@ -125,6 +125,11 @@ function tell(key, good = false) {
   msg.textContent = MESSAGES[lang][key] ?? MESSAGES[lang].failed;
 }
 
+form.addEventListener("input", () => {
+  feedback = null;
+  msg.hidden = true;
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (button.disabled) return;
