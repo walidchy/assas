@@ -20,7 +20,7 @@ const clampInt = (value, min, max, fallback) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };
 
-const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max).replace(/[\uD800-\uDBFF]$/, "") : "");
 
 /** Checks and trims what the page sent, so nothing oversized or malformed reaches the model. */
 export function parseTurn(body) {
