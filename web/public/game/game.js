@@ -91,7 +91,7 @@ function knock(i){
 }
 function talk(){
  const d=DOORS[S.door],f=el('form'),i=el('input'),b=el('button','go','قولها'),n=el('p','note',`${d.set} ${sipsLeft(S.sips)}.`);
- f.id='talk';i.maxLength=LINE_MAX;i.placeholder='شنو غادي تقول ليه؟';i.autocomplete='off';i.enterKeyHint='send';i.setAttribute('aria-label','شنو غادي تقول للعساس');f.append(i);
+ f.id='talk';i.dir='auto';i.maxLength=LINE_MAX;i.placeholder='شنو غادي تقول ليه؟';i.autocomplete='off';i.enterKeyHint='send';i.setAttribute('aria-label','شنو غادي تقول للعساس');f.append(i);
  if(SR)f.append(micButton());f.append(b);show(f,n);field=i;said='';
  f.onsubmit=async e=>{
   e.preventDefault();if(S.busy)return;stopMic();
