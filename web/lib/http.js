@@ -33,10 +33,11 @@ export function json(res, status, body) {
 
 /** Vercel parses JSON bodies for us; the local dev server and tests hand over a string or an object. */
 export function bodyOf(req) {
-  if (req.body && typeof req.body === "object") return req.body;
+  const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  if (typeof req.body === "object") return record(req.body);
   if (typeof req.body === "string" && req.body) {
     try {
-      return JSON.parse(req.body);
+      return record(JSON.parse(req.body));
     } catch {
       return null;
     }
