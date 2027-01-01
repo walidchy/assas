@@ -144,7 +144,7 @@ function stopMic(){const old=rec;rec=null;setListening(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()});
 function startMic(){
  try{
-  if(rec)return;
+  if(rec||S.busy||document.hidden)return;
   rec=new SR();rec.lang='ar-MA';rec.interimResults=true;
   rec.onresult=e=>{let heard='';for(const r of e.results)heard+=r[0].transcript;if(field&&!S.busy)field.value=`${said} ${heard}`.trim().slice(0,LINE_MAX)};
   rec.onstart=()=>setListening(true);rec.onend=()=>{rec=null;setListening(false)};
