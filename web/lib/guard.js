@@ -123,7 +123,7 @@ export function readVerdict(raw, turn) {
     mood,
     // The model proposes, the arithmetic decides: a guard who says "come in" is believed
     // only when the score is at least close to 100, so a single line cannot talk its way past the game.
-    opens: parsed.opens === true && turn.trust + delta >= OPEN_FLOOR,
+    opens: mood !== "care" && parsed.opens === true && turn.trust + delta >= OPEN_FLOOR,
   };
 }
 
