@@ -127,7 +127,6 @@ form.addEventListener("submit", async (event) => {
   if (!phone) { tell("invalid_phone"); $("#phone").focus(); return; }
   if (!$("#consent").checked) { tell("consent_required"); $("#consent").focus(); return; }
 
-  const label = button.textContent;
   button.disabled = true;
   button.textContent = MESSAGES[lang].sending;
   try {
@@ -147,7 +146,7 @@ form.addEventListener("submit", async (event) => {
     tell("failed");
   } finally {
     button.disabled = false;
-    button.textContent = label;
+    button.textContent = lang === "fr" ? FR.su_send : AR.su_send;
   }
 });
 }
