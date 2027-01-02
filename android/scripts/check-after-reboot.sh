@@ -15,6 +15,8 @@ mkdir -p "$OUT"
 front() { adb shell dumpsys activity activities | grep -oE 'ResumedActivity[=:] *ActivityRecord\{[^}]*' | head -1 | awk '{print $(NF-1), $NF}'; }
 open_game() { adb shell am start -n $GAME/$APP.fake.FakeGameActivity > /dev/null; }
 
+service_runs() { [ "$(adb shell dumpsys accessibility | grep -i 'bound services' | grep -c 'Assas\|العساس')" != 0 ]; }
+
 give_up() { # give_up <check> <what was expected>
   adb exec-out screencap -p > "$OUT/FAILED-$1.png" || true
   {
@@ -60,8 +62,15 @@ adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.
 adb shell am force-stop $APP
 adb shell "run-as $APP mkdir -p files/datastore"
 write_state "{\"onboarded\":true,\"lockedPackages\":[\"$GAME\"]}"
+# The stop above takes the service off the system's list, but some moments later: switching it on has to wait.
+sleep 6
 adb shell settings put secure enabled_accessibility_services $SERVICE
 adb shell settings put secure accessibility_enabled 1
+for _ in $(seq 30); do
+  if service_runs; then break; fi
+  sleep 1
+done
+service_runs || give_up service-on "the guard's service to run"
 # A restart does not wait for what is still on its way to the disk.
 sleep 3
 adb shell sync
