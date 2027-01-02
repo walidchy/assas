@@ -111,6 +111,8 @@ class ScreensTest {
 
     @Test fun guardRightAnswer() = guard("guard-5-right", GuardUi.Asking(Quiz.answer(Quiz.start(3, maths), 1)))
 
+    @Test fun guardManyQuestions() = guard("guard-11-ten-bolts", GuardUi.Asking(Quiz.start(10, maths).copy(correct = 3)))
+
     @Test fun guardPassed() = guard("guard-6-passed", GuardUi.Passed(minutes = 15))
 
     @Test fun guardCap() = guard("guard-7-cap", GuardUi.CapReached(earnedMinutes = 60))

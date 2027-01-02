@@ -1,17 +1,22 @@
 package ma.assas.app.guard
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -46,8 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import ma.assas.app.R
+import ma.assas.app.ui.Alley
 import ma.assas.app.ui.AssasColors
-import ma.assas.app.ui.GuardFigure
+import ma.assas.app.ui.Door
 import ma.assas.app.ui.GuardMood
 import ma.assas.app.ui.PinPad
 import ma.assas.app.ui.clockText
@@ -80,23 +88,41 @@ fun GuardScreen(
         else -> GuardMood.STERN
     }
 
+    val sky = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
+    // Questions and the number pad need the room more than the alley does.
+    val alley by animateDpAsState(
+        when {
+            ui is GuardUi.ParentPin && !ui.accepted -> 190.dp
+            ui is GuardUi.Asking -> 236.dp
+            else -> 290.dp
+        },
+        label = "alley",
+    )
+
     Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding()
+            .background(AssasColors.Night)
+            .drawBehind { drawRect(AssasColors.Street, topLeft = Offset(0f, size.height / 2)) }
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        GuardFigure(mood, Modifier.height(190.dp))
-        Spacer(Modifier.height(4.dp))
+        Alley(
+            mood = mood,
+            door = doorOf(ui),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(sky + alley),
+        )
 
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
+                .background(AssasColors.Street)
+                .padding(start = 20.dp, end = 20.dp, bottom = 20.dp)
                 .fillMaxWidth()
                 .widthIn(max = 520.dp),
         ) {
@@ -136,6 +162,17 @@ fun GuardScreen(
         }
     }
 }
+
+/** The door behind him: a bolt for each question, off one by one as the answers come. */
+private fun doorOf(ui: GuardUi): Door = when (ui) {
+    is GuardUi.Intro -> Door(ui.questions)
+    is GuardUi.Asking -> Door(ui.quiz.needed, ui.quiz.correct)
+    is GuardUi.Passed -> Door(SHUT, SHUT, open = true)
+    is GuardUi.ParentPin -> if (ui.accepted) Door(SHUT, SHUT, open = true) else Door(SHUT)
+    else -> Door(SHUT)
+}
+
+private const val SHUT = 3
 
 /** What the guard says. Announced by screen readers each time it changes. */
 @Composable
@@ -210,8 +247,6 @@ private fun Asking(quiz: QuizState, onAnswer: (Int) -> Unit, onNext: () -> Unit)
     val direction = q.subject.textDirection()
     val praise = stringArrayResource(R.array.guard_praise)
 
-    Bolts(done = quiz.correct, total = quiz.needed)
-
     Speech(
         when (outcome) {
             null -> stringResource(R.string.guard_progress, (quiz.correct + 1).coerceAtMost(quiz.needed), quiz.needed)
@@ -279,22 +314,6 @@ private fun Asking(quiz: QuizState, onAnswer: (Int) -> Unit, onNext: () -> Unit)
             )
         }
         PrimaryButton(stringResource(R.string.guard_continue), onNext)
-    }
-}
-
-/** One bolt on the door per question still to answer. */
-@Composable
-private fun Bolts(done: Int, total: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.semantics(mergeDescendants = true) { }) {
-        repeat(total) { i ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(if (i < done) AssasColors.Green else AssasColors.Soft),
-            )
-        }
     }
 }
 

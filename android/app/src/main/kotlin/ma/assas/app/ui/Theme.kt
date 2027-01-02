@@ -27,6 +27,11 @@ object AssasColors {
     val Stripe = Color(0xFF8A4A2C)
     val Hood = Color(0xFF6B3320)
     val Face = Color(0xFF0C1A18)
+    val Steel = Color(0xFFB8C8C4)
+    val Slipper = Color(0xFFF2D23A)
+    val Lamplight = Color(0xFFFFD76A)
+    val WallLow = Color(0xFF6F2B1D)
+    val Street = Color(0xFF2B121D)
 }
 
 private val ParentScheme = lightColorScheme(
