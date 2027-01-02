@@ -96,8 +96,9 @@ class GuardAccessibilityService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !::appContainer.isInitialized) return
         val pkg = event.packageName?.toString() ?: return
         val cls = event.className?.toString() ?: return
-        // Keyboards, dialogs and the notification shade also raise this event: only real screens count.
-        if (!isActivity(ComponentName(pkg, cls))) return
+        // Keyboards, floating heads and the notification shade also raise this event: only real screens count,
+        // and the questions of an app that the guard watches, which may come before its screen.
+        if (!isActivity(ComponentName(pkg, cls)) && !(isDialog(cls) && isWatched(pkg))) return
         // The guard stands in front of an app, he is not the app: when he steps aside no new event is sure to come.
         if (cls == GuardActivity::class.java.name) return
         foreground = pkg
@@ -141,6 +142,11 @@ class GuardAccessibilityService : AccessibilityService() {
         val wait = Gate.msUntilChange(state, Clock.nowMs(), Clock.msOfDay()) ?: return
         handler.postDelayed(recheck, wait + 250)
     }
+
+    private fun isDialog(className: String) = className.endsWith("Dialog")
+
+    private fun isWatched(pkg: String) =
+        pkg in ProtectedPackages.ALL || pkg in appContainer.store.state.value.lockedPackages
 
     private fun isActivity(component: ComponentName): Boolean = activityCache.getOrPut(component) {
         try {

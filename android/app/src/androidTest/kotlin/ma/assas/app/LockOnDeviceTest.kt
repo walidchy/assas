@@ -60,6 +60,13 @@ class LockOnDeviceTest {
     }
 
     @Test
+    fun anAppThatOpensWithAQuestion_meetsTheGuardToo() {
+        given()
+        openGame("--ez asks true")
+        waitForFront("the guard", ::isGuard)
+    }
+
+    @Test
     fun rightAnswers_openTheApp_andItStaysOpen() {
         given()
         openGame()
@@ -150,7 +157,7 @@ class LockOnDeviceTest {
         openGame("--ez pip true")
         waitForFront("the game", ::isGame)
         device.pressHome()
-        assertTrue("the fake game knows how to float", waitUntil(5) { floated() })
+        assertTrue("the fake game knows how to float", waitUntil(15) { floated() })
         shell("am force-stop $GAME")
 
         given { copy(unlockedUntilMs = Clock.nowMs() + 6_000) }

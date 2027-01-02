@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only "which app came to the front" is requested: no window content, no gestures, no key events. -->
+<!-- Only "which app came to the front" is requested: no window content, no gestures, no key events.
+     The timeout is 0 because Android otherwise keeps only the last of several events: a question that
+     an app asks as it opens would hide the app itself. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canRetrieveWindowContent="false"
     android:description="@string/a11y_service_description"
-    android:notificationTimeout="100" />
+    android:notificationTimeout="0" />

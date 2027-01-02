@@ -1,6 +1,7 @@
 package ma.assas.app.fake;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -25,6 +26,9 @@ public class FakeGameActivity extends Activity {
         view.setBackgroundColor(Color.rgb(20, 60, 160));
         view.setGravity(Gravity.CENTER);
         setContentView(view);
+        if (getIntent().getBooleanExtra("asks", false)) {
+            new AlertDialog.Builder(this).setMessage("RATE THIS GAME").setPositiveButton("LATER", null).show();
+        }
     }
 
     /** What video apps do: shrink into a floating window instead of stopping. */
