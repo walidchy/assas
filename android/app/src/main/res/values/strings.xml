@@ -71,6 +71,7 @@
         <item>Good! Keep going like that.</item>
     </string-array>
     <string name="guard_wrong">No, not that one. The answer is %1$s. I will ask it again later.</string>
+    <string name="guard_read">Read the answer… %1$d</string>
     <string name="guard_continue">Got it, next</string>
     <string name="guard_pass">Go on, champ! You have %1$d minutes, and I am counting.</string>
     <string name="guard_cap">That is all for today: you earned %1$d minutes. Come back tomorrow, I will be here.</string>

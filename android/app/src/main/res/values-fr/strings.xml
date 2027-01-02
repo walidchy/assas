@@ -65,6 +65,7 @@
         <item>Bien ! Continue comme ça.</item>
     </string-array>
     <string name="guard_wrong">Non, pas celle-là. La réponse est %1$s. Je te la reposerai plus tard.</string>
+    <string name="guard_read">Lis la réponse… %1$d</string>
     <string name="guard_continue">Compris, la suite</string>
     <string name="guard_pass">Passe, champion ! Tu as %1$d minutes, et je compte.</string>
     <string name="guard_cap">C\'est tout pour aujourd\'hui : tu as gagné %1$d minutes. Reviens demain, je serai là.</string>

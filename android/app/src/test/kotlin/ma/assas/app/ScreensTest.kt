@@ -16,6 +16,7 @@ import ma.assas.app.parent.RulesScreen
 import ma.assas.app.ui.GuardTheme
 import ma.assas.app.ui.ParentTheme
 import ma.assas.app.util.PhoneMaker
+import ma.assas.app.util.Clock
 import ma.assas.core.model.Question
 import ma.assas.core.model.Subject
 import ma.assas.core.quiz.Quiz
@@ -113,6 +114,11 @@ class ScreensTest {
     @Test fun guardQuestionArabic() = guard("guard-3-arabic", GuardUi.Asking(Quiz.start(3, arabic).copy(correct = 1)))
 
     @Test fun guardWrongAnswer() = guard("guard-4-wrong", GuardUi.Asking(Quiz.answer(Quiz.start(3, french), 0)))
+
+    @Test fun guardWaitsWhileTheAnswerIsRead() = guard(
+        "guard-4-wrong-wait",
+        GuardUi.Asking(Quiz.answer(Quiz.start(3, french), 0), nextAtMs = Clock.nowMs() + 6_000),
+    )
 
     @Test fun guardRightAnswer() = guard("guard-5-right", GuardUi.Asking(Quiz.answer(Quiz.start(3, maths), 1)))
 

@@ -25,7 +25,8 @@ import ma.assas.core.state.recordAnswer
 sealed interface GuardUi {
     data object Loading : GuardUi
     data class Intro(val questions: Int, val minutes: Int, val timeUp: Boolean = false) : GuardUi
-    data class Asking(val quiz: QuizState) : GuardUi
+    /** After a miss the right answer stays on the screen until [nextAtMs]. */
+    data class Asking(val quiz: QuizState, val nextAtMs: Long = 0) : GuardUi
     data class Passed(val minutes: Int, val fromParent: Boolean = false) : GuardUi
     data class CapReached(val earnedMinutes: Int) : GuardUi
     data class Night(val untilMinute: Int) : GuardUi
@@ -122,7 +123,7 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
         val asking = _ui.value as? GuardUi.Asking ?: return
         if (asking.quiz.outcome != null) return
         val answered = Quiz.answer(asking.quiz, index)
-        _ui.value = GuardUi.Asking(answered)
+        _ui.value = GuardUi.Asking(answered, nextAtMs = Clock.nowMs() + answered.readingMs)
 
         viewModelScope.launch {
             val correct = answered.outcome is Outcome.Correct
@@ -136,6 +137,7 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
 
     fun nextQuestion() {
         val asking = _ui.value as? GuardUi.Asking ?: return
+        if (Clock.nowMs() < asking.nextAtMs) return
         val p = picker ?: return
         val state = container.store.state.value
         _ui.value = GuardUi.Asking(Quiz.next(asking.quiz) { p.next(state.grade, state.recentQuestionIds) })

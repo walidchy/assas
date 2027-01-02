@@ -18,9 +18,22 @@ data class QuizState(
     val current: Question,
     val outcome: Outcome? = null,
     val retry: List<Question> = emptyList(),
+    val missesInARow: Int = 0,
 ) {
     val finished: Boolean get() = correct >= needed
+
+    /**
+     * How long the right answer stays on the screen after a miss before the child may go on.
+     * It grows while the answers are only guessed: reading has to be quicker than tapping around.
+     */
+    val readingMs: Long get() = if (outcome is Outcome.Wrong) (missesInARow * READING_STEP_MS).coerceAtMost(MAX_READING_MS) else 0
+
     val remaining: Int get() = (needed - correct).coerceAtLeast(0)
+
+    private companion object {
+        const val READING_STEP_MS = 3_000L
+        const val MAX_READING_MS = 12_000L
+    }
 }
 
 object Quiz {
@@ -34,9 +47,13 @@ object Quiz {
     fun answer(state: QuizState, pickedIndex: Int): QuizState {
         if (state.outcome != null || state.finished) return state
         return if (pickedIndex == state.current.answerIndex) {
-            state.copy(correct = state.correct + 1, outcome = Outcome.Correct)
+            state.copy(correct = state.correct + 1, outcome = Outcome.Correct, missesInARow = 0)
         } else {
-            state.copy(outcome = Outcome.Wrong(pickedIndex), retry = state.retry + state.current)
+            state.copy(
+                outcome = Outcome.Wrong(pickedIndex),
+                retry = state.retry + state.current,
+                missesInARow = state.missesInARow + 1,
+            )
         }
     }
 

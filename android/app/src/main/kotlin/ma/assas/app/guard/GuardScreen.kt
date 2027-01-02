@@ -62,7 +62,6 @@ import ma.assas.app.ui.clockText
 import ma.assas.app.util.Clock
 import ma.assas.core.model.Subject
 import ma.assas.core.quiz.Outcome
-import ma.assas.core.quiz.QuizState
 
 @Composable
 fun GuardScreen(
@@ -143,7 +142,7 @@ fun GuardScreen(
                         Intro(ui, onStart, onLeave)
                         ParentLink(onParent)
                     }
-                    is GuardUi.Asking -> Asking(ui.quiz, onAnswer, onNext)
+                    is GuardUi.Asking -> Asking(ui, onAnswer, onNext)
                     is GuardUi.Passed ->
                         Speech(stringResource(if (ui.fromParent) R.string.guard_extra_pass else R.string.guard_pass, ui.minutes))
                     is GuardUi.CapReached -> {
@@ -188,10 +187,16 @@ private fun Speech(text: String) {
 }
 
 @Composable
-private fun PrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PrimaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Button(
         onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = AssasColors.Led, contentColor = AssasColors.OnLed),
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AssasColors.Led,
+            contentColor = AssasColors.OnLed,
+            disabledContainerColor = AssasColors.Soft,
+            disabledContentColor = AssasColors.Ink,
+        ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp),
@@ -243,7 +248,8 @@ private fun Intro(ui: GuardUi.Intro, onStart: () -> Unit, onLeave: () -> Unit) {
 }
 
 @Composable
-private fun Asking(quiz: QuizState, onAnswer: (Int) -> Unit, onNext: () -> Unit) {
+private fun Asking(ui: GuardUi.Asking, onAnswer: (Int) -> Unit, onNext: () -> Unit) {
+    val quiz = ui.quiz
     val q = quiz.current
     val outcome = quiz.outcome
     val direction = q.subject.textDirection()
@@ -315,7 +321,12 @@ private fun Asking(quiz: QuizState, onAnswer: (Int) -> Unit, onNext: () -> Unit)
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        PrimaryButton(stringResource(R.string.guard_continue), onNext)
+        val secondsLeft = rememberSecondsLeft(ui.nextAtMs)
+        PrimaryButton(
+            if (secondsLeft > 0) stringResource(R.string.guard_read, secondsLeft) else stringResource(R.string.guard_continue),
+            onNext,
+            enabled = secondsLeft == 0,
+        )
     }
 }
 

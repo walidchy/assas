@@ -54,6 +54,22 @@ class QuizAndBankTest {
     }
 
     @Test
+    fun `guessing takes longer and longer, and a right answer starts afresh`() {
+        var s = Quiz.start(3, q("1"))
+        assertEquals(0, s.readingMs)
+        val waits = (1..6).map {
+            s = Quiz.answer(s, 2)
+            s.readingMs.also { s = Quiz.next(s) { q("more $it") } }
+        }
+        assertEquals(listOf(3_000L, 6_000L, 9_000L, 12_000L, 12_000L, 12_000L), waits)
+
+        s = Quiz.answer(s, 0)
+        assertEquals(0, s.readingMs)
+        s = Quiz.answer(Quiz.next(s) { q("fresh") }, 2)
+        assertEquals(3_000L, s.readingMs)
+    }
+
+    @Test
     fun `answering twice or moving on early changes nothing`() {
         val start = Quiz.start(2, q("1"))
         assertSame(start, Quiz.next(start) { q("2") })

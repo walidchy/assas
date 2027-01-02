@@ -66,6 +66,7 @@
         <item>ناضي! زيد هاكا.</item>
     </string-array>
     <string name="guard_wrong">لا، ماشي هي. الجواب هو %1$s. غادي نعاودها ليك من بعد.</string>
+    <string name="guard_read">قرا الجواب… %1$d</string>
     <string name="guard_continue">فهمت، زيد</string>
     <string name="guard_pass">دوز أ البطل! عندك %1$d دقيقة، وأنا كنحسب.</string>
     <string name="guard_cap">صافي على اليوم: ربحتي %1$d دقيقة. رجع غدا، أنا هنا.</string>
