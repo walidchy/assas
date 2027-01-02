@@ -46,9 +46,12 @@ adb exec-out screencap -p > "$OUT/after-reboot.png"
 echo "OK: after a restart the guard still stops the locked app."
 
 # The system may end the app's process at any time to save memory: the guard must come back alone.
+# Android 10 does not let run-as send the hard signal, the soft one ends the process as well.
 adb shell input keyevent KEYCODE_HOME
-adb shell "run-as $APP sh -c 'kill -9 \$(pidof $APP)'"
+before=$(adb shell pidof $APP | tr -d '\r')
+adb shell "run-as $APP sh -c 'kill -9 $before 2>/dev/null || kill -TERM $before'"
 sleep 10
+if [ "$(adb shell pidof $APP | tr -d '\r')" = "$before" ]; then echo "FAILED: the process $before did not end" >&2; exit 1; fi
 adb shell am start -n $GAME/$APP.fake.FakeGameActivity
 wait_front "GuardActivity" 30 after-process-death
 echo "OK: after its process was ended the guard came back."
