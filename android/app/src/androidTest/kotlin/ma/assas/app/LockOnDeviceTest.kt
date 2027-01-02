@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
@@ -36,6 +37,7 @@ import org.junit.Test
 import org.junit.rules.TestName
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.regex.Pattern
 
 /**
  * The lock, tried on a running Android: the real accessibility service, the real guard screen
@@ -62,7 +64,8 @@ class LockOnDeviceTest {
         typeCode(CODE)
         typeCode(CODE)
 
-        assertTrue("the rescue code is shown", device.wait(Until.hasObject(By.text(text(R.string.rescue_title))), 5_000))
+        waitToSee("the rescue code", R.string.rescue_title)
+        assertTrue("the digits are there to write down", device.wait(Until.hasObject(By.text(RESCUE_DIGITS)), 5_000))
         shot("8-rescue-code")
         tap(text(R.string.rescue_written))
 
@@ -74,9 +77,10 @@ class LockOnDeviceTest {
         (device.findObject(By.text("Fake game")) ?: list.scrollUntil(Direction.DOWN, game)).click()
         tap(text(R.string.action_next))
 
-        assertTrue("the service is seen", device.wait(Until.hasObject(By.text(text(R.string.ob_access_enabled))), 5_000))
+        waitToSee("the service at work", R.string.ob_access_enabled)
         tap(text(R.string.ob_finish))
-        assertTrue("the parents' page opens", device.wait(Until.hasObject(By.text(text(R.string.status_on))), 5_000))
+        waitToSee("the parents' page", R.string.status_on)
+        SystemClock.sleep(500) // the text is known before it is drawn
         shot("9-parents")
 
         openGame()
@@ -88,21 +92,19 @@ class LockOnDeviceTest {
         val digits = RescueCode.create()
         given { copy(rescue = PinRecord.of(digits)) }
         openParents()
-        tap(text(R.string.rescue_forgot))
-        typeCode(digits)
-        assertTrue("a new code can be chosen", device.wait(Until.hasObject(By.text(text(R.string.ob_pin_title))), 5_000))
+        typeRescue(digits)
 
         // Called away before choosing one: the next to open Assas is asked for the code again.
         device.pressHome()
         waitForFront("the home screen", ::isHome)
         openParents(fresh = false)
-        assertTrue("the gate is closed again", device.wait(Until.hasObject(By.text(text(R.string.pin_prompt))), 5_000))
+        waitToSee("the gate, closed again", R.string.pin_prompt)
 
-        tap(text(R.string.rescue_forgot))
-        typeCode(digits)
+        typeRescue(digits)
         typeCode("2468")
+        waitToSee("the second round", R.string.ob_pin_confirm)
         typeCode("2468")
-        assertTrue("the parents' page opens", device.wait(Until.hasObject(By.text(text(R.string.status_on))), 5_000))
+        waitToSee("the parents' page", R.string.status_on)
         assertTrue("the new code counts", waitUntil(5) { Pin.matches("2468", store.state.value.pin!!) })
     }
 
@@ -364,6 +366,13 @@ class LockOnDeviceTest {
         waitForFront("the parents' side", { it.endsWith(".MainActivity") })
     }
 
+    private fun typeRescue(digits: String) {
+        tap(text(R.string.rescue_forgot))
+        waitToSee("the pad for the rescue code", R.string.rescue_prompt)
+        typeCode(digits)
+        waitToSee("the choice of a new code", R.string.ob_pin_title)
+    }
+
     private fun openGame(extras: String = "") {
         shell("am start -n $GAME/ma.assas.app.fake.FakeGameActivity $extras")
     }
@@ -408,12 +417,25 @@ class LockOnDeviceTest {
     private fun text(id: Int) = app.getString(id)
 
     private fun tap(label: String) {
-        val target = device.wait(Until.findObject(By.pkg(app.packageName).text(label)), 5_000)
-        if (target == null) {
-            shot("FAILED")
-            fail("“$label” is not on the screen")
+        repeat(3) {
+            val target = device.wait(Until.findObject(By.pkg(app.packageName).text(label)), 5_000)
+            if (target == null) {
+                shot("FAILED")
+                fail("“$label” is not on the screen")
+            }
+            try {
+                return target.click()
+            } catch (_: StaleObjectException) {
+                // The screen changed between looking and tapping, which only a machine is fast enough to see.
+            }
         }
-        target.click()
+        fail("“$label” never stood still")
+    }
+
+    private fun waitToSee(what: String, id: Int) {
+        if (device.wait(Until.hasObject(By.pkg(app.packageName).text(text(id))), 5_000)) return
+        shot("FAILED")
+        fail("Expected $what on the screen, which shows: ${texts()}")
     }
 
     private fun typeCode(digits: String) {
@@ -471,6 +493,7 @@ class LockOnDeviceTest {
         private const val CODE = "4821"
         private const val SERVICE = "ma.assas.app/ma.assas.app.guard.GuardAccessibilityService"
         private val FRONT = Regex("""ResumedActivity[=:]\s*ActivityRecord\{\S+ u\d+ ([^\s}]+)""")
+        private val RESCUE_DIGITS = Pattern.compile("""\d{4}\s+\d{4}""")
         private val SUM = Regex("""(\d+) ([+−]) (\d+) = \?""")
         private val NUMBER = Regex("""\d+""")
 
