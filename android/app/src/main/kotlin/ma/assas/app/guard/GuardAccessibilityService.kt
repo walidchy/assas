@@ -1,11 +1,16 @@
 package ma.assas.app.guard
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +45,19 @@ class GuardAccessibilityService : AccessibilityService() {
     private val recheck = Runnable(::lookAgain)
     private val activityCache = HashMap<ComponentName, Boolean>()
 
+    /** A sleeping phone stops the timer of [recheck], and a new date or hour makes it wrong. */
+    private val wake = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = lookAgain()
+    }
+
+    private val wakeMoments = IntentFilter().apply {
+        addAction(Intent.ACTION_SCREEN_ON)
+        addAction(Intent.ACTION_USER_PRESENT)
+        addAction(Intent.ACTION_TIME_CHANGED)
+        addAction(Intent.ACTION_TIMEZONE_CHANGED)
+    }
+    private var watching = false
+
     private lateinit var appContainer: AppContainer
 
     /** The app in front, also while the guard stands before it. */
@@ -49,6 +67,8 @@ class GuardAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         appContainer = container
         scope.launch { appContainer.store.state.collect(::scheduleRecheck) }
+        ContextCompat.registerReceiver(this, wake, wakeMoments, ContextCompat.RECEIVER_NOT_EXPORTED)
+        watching = true
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -67,6 +87,7 @@ class GuardAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(recheck)
+        if (watching) unregisterReceiver(wake)
         scope.cancel()
         super.onDestroy()
     }
