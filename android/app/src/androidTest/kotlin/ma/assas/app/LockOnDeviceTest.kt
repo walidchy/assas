@@ -84,7 +84,7 @@ class LockOnDeviceTest {
         waitForFront("the guard", ::isGuard)
         tap(text(R.string.guard_start))
         val prompt = waitForPrompt()
-        tap(choices().first { it != answerTo(prompt) })
+        tap(wrongAnswerTo(prompt))
         assertTrue("the guard moves on after a miss", device.wait(Until.hasObject(By.text(text(R.string.guard_continue))), 5_000))
         shot("3-wrong")
         staysInFront("the guard", seconds = 2, ::isGuard)
@@ -227,7 +227,7 @@ class LockOnDeviceTest {
 
     private fun isGuard(front: String) = front.endsWith(".guard.GuardActivity")
     private fun isGame(front: String) = front.startsWith("$GAME/")
-    private fun isHome(front: String) = front.startsWith(device.launcherPackageName + "/")
+    private fun isHome(front: String) = front.startsWith("$home/")
     private fun floated() = "entered-pip" in shell("logcat -d -s FakeGame:I")
 
     /** The activity in front as the system reports it, for example "com.android.settings/.Settings". */
@@ -290,9 +290,11 @@ class LockOnDeviceTest {
         return prompt!!
     }
 
-    /** The answers offered for the question on screen: the last four buttons drawn. */
-    private fun choices(): List<String> =
-        device.findObjects(By.pkg(app.packageName).clickable(true)).mapNotNull { it.text }.filter { it.isNotBlank() }
+    /** One of the answers on the screen that is not the right one. */
+    private fun wrongAnswerTo(prompt: String): String {
+        val offered = bank[prompt]?.drop(1) ?: (texts().filter(NUMBER::matches) - answerTo(prompt)!!)
+        return offered.first()
+    }
 
     private fun answerRight(questions: Int) {
         var previous: String? = null
@@ -309,7 +311,7 @@ class LockOnDeviceTest {
             val (a, sign, b) = m.destructured
             return (if (sign == "+") a.toInt() + b.toInt() else a.toInt() - b.toInt()).toString()
         }
-        return bank[prompt]
+        return bank[prompt]?.first()
     }
 
     private fun shot(name: String) {
@@ -323,14 +325,22 @@ class LockOnDeviceTest {
         private const val SERVICE = "ma.assas.app/ma.assas.app.guard.GuardAccessibilityService"
         private val FRONT = Regex("""ResumedActivity[=:]\s*ActivityRecord\{\S+ u\d+ ([^\s}]+)""")
         private val SUM = Regex("""(\d+) ([+−]) (\d+) = \?""")
+        private val NUMBER = Regex("""\d+""")
 
         private lateinit var app: AssasApp
         private lateinit var device: UiDevice
         private lateinit var servicesBefore: String
+
         private val code by lazy { Pin.create(CODE) }
         private val bank by lazy {
             val text = app.assets.open("questions/p1.json").bufferedReader().use { it.readText() }
-            QuestionBank.parseFile(text).items.associate { it.q to it.choices.first() }
+            QuestionBank.parseFile(text).items.associate { it.q to it.choices }
+        }
+
+        /** The package of the home screen, asked of the system: an app only sees the ones it declares. */
+        private val home by lazy {
+            shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+                .lines().last().substringBefore('/')
         }
 
         private fun shell(command: String): String = device.executeShellCommand(command).trim()
