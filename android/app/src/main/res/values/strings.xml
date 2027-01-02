@@ -100,8 +100,8 @@
     <string name="rules_questions">Questions to open the door</string>
     <string name="rules_minutes">Minutes won each time</string>
     <string name="rules_cap">Daily limit, in minutes</string>
-    <string name="rules_protect">Ask the code for Settings and uninstall</string>
-    <string name="rules_protect_hint">Without this, a child can switch the guard off from the phone\'s settings.</string>
+    <string name="rules_protect">Ask the code for Settings, the Play Store and uninstall</string>
+    <string name="rules_protect_hint">Without this, a child can switch the guard off or remove it.</string>
     <string name="rules_grade">Class</string>
     <string name="rules_language">Language</string>
     <string name="rules_change_pin">Change the code</string>

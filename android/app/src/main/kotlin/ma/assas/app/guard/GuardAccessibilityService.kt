@@ -24,15 +24,6 @@ import ma.assas.core.rules.Gate
 import ma.assas.core.rules.GateDecision
 import ma.assas.core.state.AssasState
 
-/** System screens a child could use to switch the guard off or remove it. */
-object ProtectedPackages {
-    val ALL: Set<String> = setOf(
-        "com.android.settings",
-        "com.android.packageinstaller",
-        "com.google.android.packageinstaller",
-    )
-}
-
 /**
  * Watches which app comes to the front and calls the guard when it is a locked one.
  *

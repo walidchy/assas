@@ -93,8 +93,8 @@
     <string name="rules_questions">Questions pour ouvrir la porte</string>
     <string name="rules_minutes">Minutes gagnées à chaque fois</string>
     <string name="rules_cap">Limite par jour, en minutes</string>
-    <string name="rules_protect">Demander le code pour les Réglages et la désinstallation</string>
-    <string name="rules_protect_hint">Sans cela, un enfant peut arrêter le gardien depuis les réglages du téléphone.</string>
+    <string name="rules_protect">Demander le code pour les Réglages, le Play Store et la désinstallation</string>
+    <string name="rules_protect_hint">Sans cela, un enfant peut arrêter le gardien ou le supprimer.</string>
     <string name="rules_grade">Classe</string>
     <string name="rules_language">Langue</string>
     <string name="rules_change_pin">Changer le code</string>

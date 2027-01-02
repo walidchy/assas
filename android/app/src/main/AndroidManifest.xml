@@ -7,10 +7,24 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- The screens in ProtectedPackages: without these lines the guard would not see them open. -->
         <package android:name="com.android.settings" />
         <package android:name="com.android.packageinstaller" />
         <package android:name="com.google.android.packageinstaller" />
-        <package android:name="com.google.android.permissioncontroller" />
+        <package android:name="com.android.vending" />
+        <package android:name="com.miui.securitycenter" />
+        <package android:name="com.miui.packageinstaller" />
+        <package android:name="com.miui.global.packageinstaller" />
+        <package android:name="com.samsung.android.lool" />
+        <package android:name="com.samsung.android.packageinstaller" />
+        <package android:name="com.huawei.systemmanager" />
+        <package android:name="com.hihonor.systemmanager" />
+        <package android:name="com.coloros.safecenter" />
+        <package android:name="com.oplus.safecenter" />
+        <package android:name="com.oplus.battery" />
+        <package android:name="com.iqoo.secure" />
+        <package android:name="com.vivo.permissionmanager" />
+        <package android:name="com.transsion.phonemaster" />
     </queries>
 
     <application

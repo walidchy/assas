@@ -94,8 +94,8 @@
     <string name="rules_questions">شحال من سؤال باش يتحل الباب</string>
     <string name="rules_minutes">شحال من دقيقة كيربح كل مرة</string>
     <string name="rules_cap">الحد ديال النهار، بالدقايق</string>
-    <string name="rules_protect">طلب الكود قبل الإعدادات ومسح التطبيقات</string>
-    <string name="rules_protect_hint">بلا هادي، الولد يقدر يطفي العساس من الإعدادات ديال التيليفون.</string>
+    <string name="rules_protect">طلب الكود قبل الإعدادات، Play Store ومسح التطبيقات</string>
+    <string name="rules_protect_hint">بلا هادي، الولد يقدر يطفي العساس ولا يمسحو.</string>
     <string name="rules_grade">القسم</string>
     <string name="rules_language">اللغة</string>
     <string name="rules_change_pin">بدل الكود</string>
