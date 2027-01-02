@@ -7,8 +7,9 @@
  * on restart: `durable` tells the caller which one it got.
  */
 export function createStore(env = process.env, fetchImpl = fetch) {
-  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
-  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
+  const useKV = env.KV_REST_API_URL && env.KV_REST_API_TOKEN;
+  const url = useKV ? env.KV_REST_API_URL : env.UPSTASH_REDIS_REST_URL;
+  const token = useKV ? env.KV_REST_API_TOKEN : env.UPSTASH_REDIS_REST_TOKEN;
   return url && token ? upstashStore(url.replace(/\/$/, ""), token, fetchImpl) : memoryStore();
 }
 
@@ -22,8 +23,10 @@ function upstashStore(url, token, fetchImpl) {
     });
     if (!response.ok) throw new Error(`store answered ${response.status}`);
     const results = await response.json();
-    const failed = results.find((r) => r.error);
-    if (failed) throw new Error(`store error: ${failed.error}`);
+    if (!Array.isArray(results) || results.length !== commands.length ||
+        results.some(row => !row || row.error || !Object.hasOwn(row, "result"))) {
+      throw new Error("Invalid Redis pipeline response");
+    }
     return results.map((r) => r.result);
   }
 
@@ -35,6 +38,7 @@ function upstashStore(url, token, fetchImpl) {
         ["INCR", key],
         ["EXPIRE", key, ttlSeconds, "NX"],
       ]);
+      if (!Number.isSafeInteger(count) || count < 1) throw new Error("Invalid counter");
       return count;
     },
     async count(key) {

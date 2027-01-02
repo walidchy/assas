@@ -85,6 +85,7 @@ const MESSAGES = {
 /* ---------- language ---------- */
 const nodes = [...document.querySelectorAll("[data-i18n]")];
 const AR = Object.fromEntries(nodes.map((n) => [n.dataset.i18n, n.textContent]));
+let feedback;
 let lang = "ar";
 
 function setLang(next) {
@@ -93,6 +94,9 @@ function setLang(next) {
   for (const n of nodes) n.textContent = dict[n.dataset.i18n] ?? AR[n.dataset.i18n];
   document.documentElement.lang = lang === "fr" ? "fr" : "ary";
   document.documentElement.dir = lang === "fr" ? "ltr" : "rtl";
+  const pending = $("#signup-form button:disabled");
+  if (pending) pending.textContent = MESSAGES[lang].sending;
+  if (feedback) tell(...feedback);
   document.title = MESSAGES[lang].title;
   const toggle = $("#lang");
   toggle.textContent = MESSAGES[lang].toggle;
@@ -115,10 +119,16 @@ $("#h-stars").innerHTML = Array.from({ length: 26 }, (_, i) =>
 const form = $("#signup-form"), msg = $("#msg"), button = form.querySelector("button");
 
 function tell(key, good = false) {
+  feedback = [key, good];
   msg.hidden = false;
   msg.className = "msg " + (good ? "ok" : "bad");
   msg.textContent = MESSAGES[lang][key] ?? MESSAGES[lang].failed;
 }
+
+form.addEventListener("input", () => {
+  feedback = null;
+  msg.hidden = true;
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -127,11 +137,15 @@ form.addEventListener("submit", async (event) => {
   if (!phone) { tell("invalid_phone"); $("#phone").focus(); return; }
   if (!$("#consent").checked) { tell("consent_required"); $("#consent").focus(); return; }
 
-  const label = button.textContent;
+  const fields = [...form.querySelectorAll("input, select")];
+  for (const field of fields) field.disabled = true;
   button.disabled = true;
   button.textContent = MESSAGES[lang].sending;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch("/api/signup", {
+      signal: controller.signal,
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ phone, grade: $("#grade").value, lang, consent: true }),
@@ -139,15 +153,19 @@ form.addEventListener("submit", async (event) => {
     const body = await response.json().catch(() => ({}));
     if (response.ok && body.ok) {
       tell(body.already ? "already" : "ok", true);
-      if (!body.already) form.reset();
+      form.reset();
     } else {
       tell(body.error);
+      if (body.error === "invalid_phone") queueMicrotask(() => $("#phone").focus());
+      if (body.error === "consent_required") queueMicrotask(() => $("#consent").focus());
     }
   } catch {
     tell("failed");
   } finally {
+    clearTimeout(timer);
+    for (const field of fields) field.disabled = false;
     button.disabled = false;
-    button.textContent = label;
+    button.textContent = lang === "fr" ? FR.su_send : AR.su_send;
   }
 });
 }

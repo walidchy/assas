@@ -20,7 +20,7 @@ const clampInt = (value, min, max, fallback) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };
 
-const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max).replace(/[\uD800-\uDBFF]$/, "") : "");
 
 /** Checks and trims what the page sent, so nothing oversized or malformed reaches the model. */
 export function parseTurn(body) {
@@ -123,7 +123,7 @@ export function readVerdict(raw, turn) {
     mood,
     // The model proposes, the arithmetic decides: a guard who says "come in" is believed
     // only when the score is at least close to 100, so a single line cannot talk its way past the game.
-    opens: parsed.opens === true && turn.trust + delta >= OPEN_FLOOR,
+    opens: mood !== "care" && parsed.opens === true && turn.trust + delta >= OPEN_FLOOR,
   };
 }
 

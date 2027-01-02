@@ -33,19 +33,24 @@ export function createHandler({ store, env = process.env, now = () => new Date()
     if (!phone) return json(res, 400, { error: "invalid_phone" });
 
     try {
-      const hourBucket = Math.floor(now().getTime() / (HOUR * 1000));
+      const date = now();
+      const seconds = Math.floor(date.getTime() / 1000);
+      const hourBucket = Math.floor(seconds / HOUR);
       const tries = await store.hit(`assas:rl:signup:${clientIp(req)}:${hourBucket}`, HOUR);
-      if (tries > 8) return json(res, 429, { error: "rate_limited" });
+      if (tries > 8) {
+        res.setHeader("retry-after", String(HOUR - seconds % HOUR));
+        return json(res, 429, { error: "rate_limited" });
+      }
 
       const isNew = await store.addToSet(SIGNUPS_KEY, phone);
       await store.saveHash(`assas:signup:${phone}`, {
-        at: now().toISOString(),
+        at: date.toISOString(),
         grade: GRADES.includes(body.grade) ? body.grade : "",
         lang: LANGS.includes(body.lang) ? body.lang : "ar",
       });
       return json(res, 200, { ok: true, already: !isNew });
-    } catch (error) {
-      console.error("signup: store failed", error);
+    } catch {
+      console.error("signup: store failed");
       return json(res, 503, { error: "unavailable" });
     }
   };

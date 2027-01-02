@@ -77,7 +77,8 @@ function show(...nodes){const had=acts.contains(document.activeElement);field=nu
 const pair=(...b)=>{const w=el('div','two');w.append(...b);return w};
 const me=t=>{const p=$('#me');p.hidden=!t;p.textContent=t?`«${t}»`:''};
 const cta=()=>{const a=el('a','cta',CTA);a.href='/#signup';return a};
-function reset(){S.run++;S.busy=false;stopMic();S.door=null;me('');$('#meter').hidden=true;scene.classList.remove('busy','waiting');for(const d of doors){d.classList.remove('sel','open');d.querySelectorAll('.off').forEach(b=>b.classList.remove('off'))}$('#tea').style.setProperty('--t',1);$('#tea').classList.remove('dry');marks()}
+let pendingGuard;
+function reset(){pendingGuard?.abort();S.run++;S.busy=false;stopMic();S.door=null;me('');$('#meter').hidden=true;scene.classList.remove('busy','waiting');for(const d of doors){d.classList.remove('sel','open');d.querySelectorAll('.off').forEach(b=>b.classList.remove('off'))}$('#tea').style.setProperty('--t',1);$('#tea').classList.remove('dry');marks()}
 function idle(){
  reset();scene.dataset.side='mid';pose('sleep','sleep');quiet(HELLO);S.view=idle;
  show(el('p','note','كتب بالعربية ولا بالحروف اللاتينية، بجوج كيفهمهم.'));
@@ -90,7 +91,7 @@ function knock(i){
 }
 function talk(){
  const d=DOORS[S.door],f=el('form'),i=el('input'),b=el('button','go','قولها'),n=el('p','note',`${d.set} ${sipsLeft(S.sips)}.`);
- f.id='talk';i.maxLength=LINE_MAX;i.placeholder='شنو غادي تقول ليه؟';i.autocomplete='off';i.enterKeyHint='send';i.setAttribute('aria-label','شنو غادي تقول للعساس');f.append(i);
+ f.id='talk';i.dir='auto';i.maxLength=LINE_MAX;i.placeholder='شنو غادي تقول ليه؟';i.autocomplete='off';i.enterKeyHint='send';i.setAttribute('aria-label','شنو غادي تقول للعساس');f.append(i);
  if(SR)f.append(micButton());f.append(b);show(f,n);field=i;said='';
  f.onsubmit=async e=>{
   e.preventDefault();if(S.busy)return;stopMic();
@@ -121,34 +122,41 @@ const again=i=>{S.door=null;knock(i)};
 
 /* ---------- the guard's mind lives on the server; the page only keeps the score ---------- */
 async function ask(t){
+ const controller=pendingGuard=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),30000);
  const d=DOORS[S.door];
  try{
-  const r=await fetch('/api/guard',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({door:S.door,trust:S.trust,sips:S.sips,hi:S.hi,log:S.log,line:t})});
+  const r=await fetch('/api/guard',{signal:controller.signal,method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({door:S.door,trust:S.trust,sips:S.sips,hi:S.hi,log:S.log,line:t})});
   if(r.status===429)return{miss:'tired'};
   if(r.status===503)return{miss:'off'};
   if(!r.ok)return{miss:'again'};
   const v=await r.json();
   if(!v||typeof v.reply!=='string'||!v.reply.trim())return{miss:'again'};
   return{reply:v.reply.trim().slice(0,280),delta:Math.max(-20,Math.min(d.max,Math.round(Number(v.delta)||0))),opens:v.opens===true,mood:MOODS.includes(v.mood)?v.mood:'stern'};
- }catch{return{miss:'again'}}
+ }catch{return{miss:'again'}}finally{clearTimeout(timeout);if(pendingGuard===controller)pendingGuard=null}
 }
 
 /* ---------- speaking to him (where the browser can listen) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,listening=false;
 function setListening(on){listening=on;$('#mic')?.setAttribute('aria-pressed',on)}
-function stopMic(){if(rec&&listening)try{rec.stop()}catch{}}
+function stopMic(){const old=rec;rec=null;setListening(false);
+ if(!old)return;
+ old.onstart=old.onend=old.onerror=old.onresult=null;
+ try{old.abort()}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()});
 function startMic(){
  try{
+  if(rec||S.busy||document.hidden)return;
   rec=new SR();rec.lang='ar-MA';rec.interimResults=true;
   rec.onresult=e=>{let heard='';for(const r of e.results)heard+=r[0].transcript;if(field&&!S.busy)field.value=`${said} ${heard}`.trim().slice(0,LINE_MAX)};
-  rec.onstart=()=>setListening(true);rec.onend=()=>setListening(false);
+  rec.onstart=()=>setListening(true);rec.onend=()=>{rec=null;setListening(false)};
   rec.onerror=e=>{setListening(false);if(e.error==='not-allowed'||e.error==='service-not-allowed')$('#mic')?.remove()};
   rec.start();
- }catch{setListening(false)}
+ }catch{stopMic()}
 }
 function micButton(){
- const b=btn('','',()=>{if(listening)return stopMic();said=field?field.value.trim():'';startMic()});
+ const b=btn('','',()=>{if(rec)return stopMic();said=field?field.value.trim():'';startMic()});
  b.id='mic';b.setAttribute('aria-label','هضر بصوتك');b.setAttribute('aria-pressed',listening);
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';return b}
 
@@ -157,7 +165,7 @@ function setMute(m){S.muted=m;const b=$('#mute');b.setAttribute('aria-pressed',m
 $('#mute').onclick=()=>setMute(!S.muted);
 $('#share').onclick=async e=>{
  const b=e.currentTarget,url=location.origin+'/game',text='واش تقدر تقنع العساس يحل ليك الباب؟';
- try{if(navigator.share)await navigator.share({title:'قنع العساس',text,url});else{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent='تنسخ الرابط';setTimeout(()=>{b.textContent='شارك'},2000)}}catch{}
+ try{if(navigator.share)await navigator.share({title:'قنع العساس',text,url});else{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent='تنسخ الرابط';setTimeout(()=>{b.textContent='شارك'},2000)}}catch(error){if(error.name!=='AbortError')window.prompt('نسخ الرابط',url)}
 };
 $('#guard').onclick=()=>{if(S.view===idle){pose('ask','wink');say('شكون؟ دق على الباب، ماشي عليا.')}};
 doors.forEach((d,i)=>{d.onclick=()=>knock(i);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();knock(i)}}});
