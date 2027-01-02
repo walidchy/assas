@@ -21,6 +21,8 @@ const FR = {
   s3_t: "Il gagne un peu de jeu",
   s3_b: "S'il répond juste, l'application s'ouvre un quart d'heure, puis se referme seule. Et vous voyez où il se trompe.",
   f1: "En darija, en français et en anglais",
+  f4: "L'heure du dodo : la porte reste fermée jusqu'au matin",
+  f5: "Avec votre code, vous donnez des minutes en plus à la porte",
   f2: "Tout reste sur le téléphone, sans compte",
   f3: "De la 1re année primaire à la 3e année collège",
   play_title: "Saurez-vous convaincre le gardien ?",
