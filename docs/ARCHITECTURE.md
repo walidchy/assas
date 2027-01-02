@@ -80,6 +80,8 @@ Static files plus three functions, no framework and no dependencies.
 - Phone makers (Xiaomi, Oppo, Huawei) often kill accessibility services to save battery. The
   parents' area lists the steps for the maker of the phone (`PhoneMaker`); they are written from
   the makers' menus and not tried on their phones.
+- After a restart the system starts the service some seconds after the home screen. An app opened
+  before that runs without the guard until the child leaves it or opens another screen.
 - A video that already floats when the minutes end keeps playing in its corner: the service sees
   names of apps, not windows.
 - The lock has run on emulators only, never on a real phone.
