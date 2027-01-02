@@ -235,7 +235,8 @@ private val EXTRA_MINUTES = listOf(15, 30, 60)
 private fun Intro(ui: GuardUi.Intro, onStart: () -> Unit, onLeave: () -> Unit) {
     val stops = stringArrayResource(R.array.guard_stop)
     val pick by remember { mutableIntStateOf(stops.indices.random()) }
-    Speech(stops[pick] + " " + stringResource(R.string.guard_intro, ui.questions, ui.minutes))
+    val first = if (ui.timeUp) stringResource(R.string.guard_time_up, ui.minutes) else stops[pick]
+    Speech(first + " " + stringResource(R.string.guard_intro, ui.questions, ui.minutes))
     PrimaryButton(stringResource(R.string.guard_start), onStart)
     QuietButton(stringResource(R.string.guard_not_now), onLeave)
 }

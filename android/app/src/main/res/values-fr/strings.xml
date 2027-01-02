@@ -56,6 +56,7 @@
     </string-array>
     <string name="guard_intro">Réponds à %1$d questions et je te laisse passer %2$d minutes.</string>
     <string name="guard_start">Vas-y, interroge-moi</string>
+    <string name="guard_time_up">C\'est fini ! %1$d minutes, ça passe vite.</string>
     <string name="guard_not_now">Pas maintenant</string>
     <string name="guard_progress">Question %1$d sur %2$d</string>
     <string-array name="guard_praise">

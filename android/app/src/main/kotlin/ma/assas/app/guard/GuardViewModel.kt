@@ -24,7 +24,7 @@ import ma.assas.core.state.tryPin
 /** What the guard screen shows. */
 sealed interface GuardUi {
     data object Loading : GuardUi
-    data class Intro(val questions: Int, val minutes: Int) : GuardUi
+    data class Intro(val questions: Int, val minutes: Int, val timeUp: Boolean = false) : GuardUi
     data class Asking(val quiz: QuizState) : GuardUi
     data class Passed(val minutes: Int, val fromParent: Boolean = false) : GuardUi
     data class CapReached(val earnedMinutes: Int) : GuardUi
@@ -63,7 +63,12 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
     private fun standAt(decision: GateDecision) {
         val state = container.store.state.value
         _ui.value = when (decision) {
-            GateDecision.ASK_QUESTIONS -> GuardUi.Intro(state.rules.questionsPerUnlock, state.rules.minutesPerUnlock)
+            GateDecision.ASK_QUESTIONS -> GuardUi.Intro(
+                questions = state.rules.questionsPerUnlock,
+                minutes = state.rules.minutesPerUnlock,
+                // A child who was playing until now did not just arrive.
+                timeUp = Clock.nowMs() - state.unlockedUntilMs in 0..JUST_NOW_MS,
+            )
             GateDecision.DAILY_CAP_REACHED -> GuardUi.CapReached(state.today.earnedMinutes)
             GateDecision.BEDTIME -> GuardUi.Night(state.rules.bedtime.toMinute)
             GateDecision.REQUIRE_PIN -> GuardUi.ParentPin()
@@ -160,5 +165,6 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
         const val PRAISE_MS = 900L
         const val PASS_MS = 1_800L
         const val PIN_OK_MS = 700L
+        const val JUST_NOW_MS = 30_000L
     }
 }

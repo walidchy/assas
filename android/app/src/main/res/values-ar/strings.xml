@@ -57,6 +57,7 @@
     </string-array>
     <string name="guard_intro">جاوب على %1$d ديال الأسئلة، وندوزك %2$d دقيقة.</string>
     <string name="guard_start">يالاه، سولني</string>
+    <string name="guard_time_up">سالا الوقت! %1$d دقيقة دازت دغيا.</string>
     <string name="guard_not_now">ماشي دابا</string>
     <string name="guard_progress">السؤال %1$d من %2$d</string>
     <string-array name="guard_praise">

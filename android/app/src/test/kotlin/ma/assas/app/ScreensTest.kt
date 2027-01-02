@@ -106,6 +106,8 @@ class ScreensTest {
 
     @Test fun guardIntro() = guard("guard-1-intro", GuardUi.Intro(questions = 3, minutes = 15))
 
+    @Test fun guardTimeIsUp() = guard("guard-12-time-up", GuardUi.Intro(questions = 3, minutes = 15, timeUp = true))
+
     @Test fun guardQuestionMaths() = guard("guard-2-maths", GuardUi.Asking(Quiz.start(3, maths)))
 
     @Test fun guardQuestionArabic() = guard("guard-3-arabic", GuardUi.Asking(Quiz.start(3, arabic).copy(correct = 1)))
