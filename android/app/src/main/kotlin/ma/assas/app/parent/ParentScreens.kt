@@ -1,5 +1,6 @@
 package ma.assas.app.parent
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import ma.assas.app.data.AppEntry
 import ma.assas.app.guard.PinError
 import ma.assas.app.guard.rememberSecondsLeft
 import ma.assas.app.guard.textDirection
+import ma.assas.app.ui.AppIcon
 import ma.assas.app.ui.AppPickerList
 import ma.assas.app.ui.AssasColors
 import ma.assas.app.ui.LanguageChips
@@ -101,6 +103,8 @@ fun PinGate(error: PinError?, onPin: (String) -> Unit) {
 @Composable
 fun HomeScreen(
     state: AssasState,
+    apps: List<AppEntry>?,
+    onSettle: (String, Boolean) -> Unit,
     onEnabled: (Boolean) -> Unit,
     onApps: () -> Unit,
     onRules: () -> Unit,
@@ -137,6 +141,14 @@ fun HomeScreen(
                 }
             }
 
+            val fresh = state.newPackages.mapNotNull { pkg -> apps?.firstOrNull { it.packageName == pkg } }
+            if (fresh.isNotEmpty()) {
+                SectionCard(title = stringResource(R.string.new_apps_title)) {
+                    Text(stringResource(R.string.new_apps_body))
+                    for (app in fresh) NewAppRow(app, onSettle)
+                }
+            }
+
             SectionCard(title = stringResource(R.string.today_title)) {
                 val cap = state.rules.dailyCapMinutes
                 Text(stringResource(R.string.today_minutes, today.earnedMinutes, cap))
@@ -157,6 +169,24 @@ fun HomeScreen(
             )
             NavCard(stringResource(R.string.nav_rules), null, onRules)
             NavCard(stringResource(R.string.nav_report), null, onReport)
+        }
+    }
+}
+
+@Composable
+private fun NewAppRow(app: AppEntry, onSettle: (String, Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AppIcon(app)
+            Text(app.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onClick = { onSettle(app.packageName, true) }, Modifier.weight(1f)) {
+                Text(stringResource(R.string.new_apps_keep))
+            }
+            OutlinedButton(onClick = { onSettle(app.packageName, false) }, Modifier.weight(1f)) {
+                Text(stringResource(R.string.new_apps_free))
+            }
         }
     }
 }
@@ -184,6 +214,7 @@ fun RulesScreen(
     state: AssasState,
     onRules: (Rules) -> Unit,
     onProtect: (Boolean) -> Unit,
+    onLockNew: (Boolean) -> Unit,
     onGrade: (Grade) -> Unit,
     onNewPin: (String) -> Unit,
     onBack: () -> Unit,
@@ -204,31 +235,14 @@ fun RulesScreen(
             }
 
             SectionCard {
-                Row(
-                    Modifier.toggleable(value = state.protectSettings, role = Role.Switch, onValueChange = onProtect),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(R.string.rules_protect), fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.rules_protect_hint), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Switch(checked = state.protectSettings, onCheckedChange = null)
-                }
+                SwitchRow(R.string.rules_protect, R.string.rules_protect_hint, state.protectSettings, onProtect)
+                SwitchRow(R.string.rules_new, R.string.rules_new_hint, state.lockNewApps, onLockNew)
             }
 
             SectionCard {
                 val night = rules.bedtime
-                Row(
-                    Modifier.toggleable(value = night.enabled, role = Role.Switch) {
-                        onRules(rules.copy(bedtime = night.copy(enabled = it)))
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(R.string.rules_night), fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.rules_night_hint), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Switch(checked = night.enabled, onCheckedChange = null)
+                SwitchRow(R.string.rules_night, R.string.rules_night_hint, night.enabled) {
+                    onRules(rules.copy(bedtime = night.copy(enabled = it)))
                 }
                 if (night.enabled) {
                     TimeRow(stringResource(R.string.rules_night_from), night.fromMinute) {
@@ -255,6 +269,21 @@ fun RulesScreen(
 
             ChangePinCard(onNewPin)
         }
+    }
+}
+
+/** A rule that is on or off, with a line that says what it is for. */
+@Composable
+private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(title), fontWeight = FontWeight.Bold)
+            Text(stringResource(hint), style = MaterialTheme.typography.bodyMedium)
+        }
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 

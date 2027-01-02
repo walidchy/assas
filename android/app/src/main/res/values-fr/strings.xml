@@ -88,6 +88,10 @@
     <string name="service_off_title">Le gardien ne voit pas les applications</string>
     <string name="service_off_body">Le service Accessibilité est désactivé : rien n\'est verrouillé pour l\'instant.</string>
     <string name="service_off_action">L\'activer</string>
+    <string name="new_apps_title">Nouveau sur ce téléphone</string>
+    <string name="new_apps_body">Le gardien l\'a fermée en attendant votre décision.</string>
+    <string name="new_apps_keep">Garder fermée</string>
+    <string name="new_apps_free">Laisser ouverte</string>
     <string name="today_title">Aujourd\'hui</string>
     <string name="today_minutes">%1$d minutes jouées sur %2$d</string>
     <string name="today_answers">%1$d bonnes réponses sur %2$d questions</string>
@@ -106,6 +110,8 @@
     <string name="rules_night_to">Jusqu\'à</string>
     <string name="rules_protect">Demander le code pour les Réglages, le Play Store et la désinstallation</string>
     <string name="rules_protect_hint">Sans cela, un enfant peut arrêter le gardien ou le supprimer.</string>
+    <string name="rules_new">Garder les nouvelles applications</string>
+    <string name="rules_new_hint">Un jeu installé plus tard attend que vous l\'ayez vu.</string>
     <string name="rules_grade">Classe</string>
     <string name="rules_language">Langue</string>
     <string name="rules_change_pin">Changer le code</string>

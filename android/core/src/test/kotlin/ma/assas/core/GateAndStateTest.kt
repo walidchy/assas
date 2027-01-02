@@ -11,7 +11,10 @@ import ma.assas.core.state.PinResult
 import ma.assas.core.state.Rules
 import ma.assas.core.state.grantUnlock
 import ma.assas.core.state.onDay
+import ma.assas.core.state.onInstalled
+import ma.assas.core.state.onRemoved
 import ma.assas.core.state.recordAnswer
+import ma.assas.core.state.settleNew
 import ma.assas.core.state.tryPin
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,6 +49,30 @@ class GateAndStateTest {
         assertEquals(GateDecision.ASK_QUESTIONS, decide(ready, tiktok))
         assertEquals(GateDecision.ALLOW, decide(ready, "com.whatsapp"))
         assertEquals(GateDecision.ALLOW, decide(ready, own))
+    }
+
+    @Test
+    fun `an app installed later is locked until a parent decides`() {
+        val game = "new.game"
+        val installed = ready.onInstalled(game)
+        assertEquals(GateDecision.ASK_QUESTIONS, decide(installed, game))
+        assertEquals(listOf(game), installed.newPackages)
+
+        val kept = installed.settleNew(game, locked = true)
+        assertEquals(GateDecision.ASK_QUESTIONS, decide(kept, game))
+        val freed = installed.settleNew(game, locked = false)
+        assertEquals(GateDecision.ALLOW, decide(freed, game))
+        assertTrue(kept.newPackages.isEmpty() && freed.newPackages.isEmpty())
+        assertEquals(ready, installed.onRemoved(game))
+    }
+
+    @Test
+    fun `new apps pass before the setup is done and when the parent wants it so`() {
+        val setup = AssasState(lockedPackages = setOf(tiktok))
+        assertEquals(setup, setup.onInstalled("new.game"))
+        val open = ready.copy(lockNewApps = false)
+        assertEquals(open, open.onInstalled("new.game"))
+        assertEquals(ready, ready.onInstalled(tiktok))
     }
 
     @Test

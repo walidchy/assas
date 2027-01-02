@@ -18,6 +18,7 @@ import ma.assas.core.security.Pin
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.PinResult
 import ma.assas.core.state.Rules
+import ma.assas.core.state.settleNew
 import ma.assas.core.state.tryPin
 
 /** State and actions for the parents' side: first setup, the code gate, rules and report. */
@@ -62,6 +63,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun setEnabled(enabled: Boolean) = change { it.copy(enabled = enabled) }
 
     fun setProtectSettings(protect: Boolean) = change { it.copy(protectSettings = protect) }
+
+    fun setLockNewApps(lock: Boolean) = change { it.copy(lockNewApps = lock) }
+
+    fun settleNewApp(packageName: String, locked: Boolean) = change { it.settleNew(packageName, locked) }
 
     fun setRules(rules: Rules) = change { it.copy(rules = rules.normalized()) }
 

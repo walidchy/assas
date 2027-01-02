@@ -23,6 +23,8 @@ import ma.assas.app.util.Clock
 import ma.assas.core.rules.Gate
 import ma.assas.core.rules.GateDecision
 import ma.assas.core.state.AssasState
+import ma.assas.core.state.onInstalled
+import ma.assas.core.state.onRemoved
 
 /**
  * Watches which app comes to the front and calls the guard when it is a locked one.
@@ -40,6 +42,27 @@ class GuardAccessibilityService : AccessibilityService() {
     /** A sleeping phone stops the timer of [recheck], and a new date or hour makes it wrong. */
     private val wake = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = lookAgain()
+    }
+
+    /** Apps that come and go, so that a new game does not stay open just because nobody has seen it yet. */
+    private val installs = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val pkg = intent.data?.schemeSpecificPart ?: return
+            // An update removes an app and adds it again: nothing new for the parents.
+            if (pkg == packageName || intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
+            val opensFromHome = packageManager.getLaunchIntentForPackage(pkg) != null
+            scope.launch {
+                when (intent.action) {
+                    Intent.ACTION_PACKAGE_ADDED -> if (opensFromHome) appContainer.store.update { it.onInstalled(pkg) }
+                    Intent.ACTION_PACKAGE_REMOVED -> appContainer.store.update { it.onRemoved(pkg) }
+                }
+            }
+        }
+    }
+    private val installMoments = IntentFilter().apply {
+        addAction(Intent.ACTION_PACKAGE_ADDED)
+        addAction(Intent.ACTION_PACKAGE_REMOVED)
+        addDataScheme("package")
     }
 
     private val wakeMoments = IntentFilter().apply {
@@ -65,6 +88,7 @@ class GuardAccessibilityService : AccessibilityService() {
             foreground?.let { evaluate(it, saved) }
         }
         ContextCompat.registerReceiver(this, wake, wakeMoments, ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(this, installs, installMoments, ContextCompat.RECEIVER_NOT_EXPORTED)
         watching = true
     }
 
@@ -84,7 +108,10 @@ class GuardAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(recheck)
-        if (watching) unregisterReceiver(wake)
+        if (watching) {
+            unregisterReceiver(wake)
+            unregisterReceiver(installs)
+        }
         scope.cancel()
         super.onDestroy()
     }

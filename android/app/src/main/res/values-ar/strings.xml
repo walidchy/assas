@@ -89,6 +89,10 @@
     <string name="service_off_title">العساس ما كيشوفش التطبيقات</string>
     <string name="service_off_body">خدمة Accessibility مطفية، يعني حتى حاجة ما مسدودة دابا.</string>
     <string name="service_off_action">شعلها</string>
+    <string name="new_apps_title">جديد فالتيليفون</string>
+    <string name="new_apps_body">العساس سدو حتى تقرر نتا.</string>
+    <string name="new_apps_keep">خليه مسدود</string>
+    <string name="new_apps_free">خليه محلول</string>
     <string name="today_title">اليوم</string>
     <string name="today_minutes">لعب %1$d دقيقة من %2$d</string>
     <string name="today_answers">%1$d صحاح من %2$d ديال الأسئلة</string>
@@ -107,6 +111,8 @@
     <string name="rules_night_to">حتى</string>
     <string name="rules_protect">طلب الكود قبل الإعدادات، Play Store ومسح التطبيقات</string>
     <string name="rules_protect_hint">بلا هادي، الولد يقدر يطفي العساس ولا يمسحو.</string>
+    <string name="rules_new">سد التطبيقات الجداد</string>
+    <string name="rules_new_hint">إلا تزادت شي لعبة من بعد، كتبقى مسدودة حتى تشوفها نتا.</string>
     <string name="rules_grade">القسم</string>
     <string name="rules_language">اللغة</string>
     <string name="rules_change_pin">بدل الكود</string>

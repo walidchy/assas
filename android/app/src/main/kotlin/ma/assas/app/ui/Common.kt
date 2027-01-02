@@ -118,14 +118,19 @@ fun AppPickerList(
                     .padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val icon = remember(app.packageName) { app.icon?.toBitmap(96, 96)?.asImageBitmap() }
-                if (icon != null) Image(icon, contentDescription = null, Modifier.size(40.dp)) else Spacer(Modifier.size(40.dp))
+                AppIcon(app)
                 Spacer(Modifier.width(14.dp))
                 Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Checkbox(checked = checked, onCheckedChange = null)
             }
         }
     }
+}
+
+@Composable
+fun AppIcon(app: AppEntry) {
+    val icon = remember(app.packageName) { app.icon?.toBitmap(96, 96)?.asImageBitmap() }
+    if (icon != null) Image(icon, contentDescription = null, Modifier.size(40.dp)) else Spacer(Modifier.size(40.dp))
 }
 
 /** A number with minus and plus buttons, kept between [range] bounds. */

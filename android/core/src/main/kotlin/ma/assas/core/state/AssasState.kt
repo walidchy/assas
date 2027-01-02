@@ -93,6 +93,10 @@ data class AssasState(
     val parentUntilMs: Long = 0,
     val grade: Grade = Grade.P4,
     val lockedPackages: Set<String> = emptySet(),
+    /** Lock what gets installed after the setup until a parent has looked at it. */
+    val lockNewApps: Boolean = true,
+    /** New apps that no parent has looked at yet, newest first. */
+    val newPackages: List<String> = emptyList(),
     /** Also ask the PIN before system settings and uninstall screens. */
     val protectSettings: Boolean = true,
     val rules: Rules = Rules(),
@@ -121,6 +125,7 @@ data class AssasState(
         const val HISTORY_DAYS = 14
         const val MAX_MISTAKES = 30
         const val MAX_RECENT_QUESTIONS = 40
+        const val MAX_NEW_PACKAGES = 20
         const val PARENT_SESSION_MS = 5 * 60_000L
     }
 }
@@ -131,6 +136,25 @@ fun AssasState.onDay(date: String): AssasState {
     val past = if (today.date.isEmpty()) history else (listOf(today) + history).take(AssasState.HISTORY_DAYS)
     return copy(today = DayLog(date = date), history = past)
 }
+
+/** An app was installed. Without this, a child who finds his games locked installs another one. */
+fun AssasState.onInstalled(packageName: String): AssasState {
+    if (!onboarded || !lockNewApps || packageName in lockedPackages) return this
+    return copy(
+        lockedPackages = lockedPackages + packageName,
+        newPackages = (listOf(packageName) + newPackages).distinct().take(AssasState.MAX_NEW_PACKAGES),
+    )
+}
+
+/** An app left the phone: forget it, so that it counts as new if it comes back. */
+fun AssasState.onRemoved(packageName: String): AssasState =
+    copy(lockedPackages = lockedPackages - packageName, newPackages = newPackages - packageName)
+
+/** A parent has looked at a new app and decides whether it stays locked. */
+fun AssasState.settleNew(packageName: String, locked: Boolean): AssasState = copy(
+    newPackages = newPackages - packageName,
+    lockedPackages = if (locked) lockedPackages + packageName else lockedPackages - packageName,
+)
 
 fun AssasState.recordAnswer(date: String, question: Question, correct: Boolean, nowMs: Long): AssasState {
     val s = onDay(date)

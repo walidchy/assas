@@ -95,6 +95,10 @@
     <string name="service_off_title">The guard cannot see the apps</string>
     <string name="service_off_body">The Accessibility service is off, so nothing is locked right now.</string>
     <string name="service_off_action">Switch it on</string>
+    <string name="new_apps_title">New on this phone</string>
+    <string name="new_apps_body">The guard locked it until you decide.</string>
+    <string name="new_apps_keep">Keep locked</string>
+    <string name="new_apps_free">Leave open</string>
     <string name="today_title">Today</string>
     <string name="today_minutes">%1$d of %2$d minutes played</string>
     <string name="today_answers">%1$d right out of %2$d questions</string>
@@ -113,6 +117,8 @@
     <string name="rules_night_to">Until</string>
     <string name="rules_protect">Ask the code for Settings, the Play Store and uninstall</string>
     <string name="rules_protect_hint">Without this, a child can switch the guard off or remove it.</string>
+    <string name="rules_new">Lock new apps</string>
+    <string name="rules_new_hint">A game installed later waits until you have looked at it.</string>
     <string name="rules_grade">Class</string>
     <string name="rules_language">Language</string>
     <string name="rules_change_pin">Change the code</string>

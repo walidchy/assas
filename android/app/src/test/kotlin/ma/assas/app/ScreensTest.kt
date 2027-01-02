@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import ma.assas.app.data.AppEntry
 import ma.assas.app.guard.GuardScreen
 import ma.assas.app.guard.GuardUi
 import ma.assas.app.guard.PinError
@@ -52,6 +53,11 @@ class ScreensTest {
 
     private fun guard(name: String, ui: GuardUi) = shoot(name) {
         GuardTheme { GuardScreen(ui, onStart = {}, onAnswer = {}, onNext = {}, onPin = {}, onParent = {}, onExtra = {}, onLeave = {}) }
+    }
+
+    @Composable
+    private fun Home(state: AssasState) = ParentTheme {
+        HomeScreen(state, apps = listOf(AppEntry("game", "Bubble Racer", icon = null)), { _, _ -> }, {}, {}, {}, {})
     }
 
     private val french = Question(
@@ -126,18 +132,20 @@ class ScreensTest {
 
     @Test fun pinGate() = shoot("parent-2-pin") { ParentTheme { PinGate(error = null, onPin = {}) } }
 
-    @Test fun home() = shoot("parent-3-home") { ParentTheme { HomeScreen(busy, {}, {}, {}, {}) } }
+    @Test fun home() = shoot("parent-3-home") { Home(busy) }
+
+    @Test fun homeWithNewApp() = shoot("parent-6-new-app") { Home(busy.copy(newPackages = listOf("game"))) }
 
     @Test fun rules() = shoot("parent-4-rules") {
         val withNight = busy.copy(rules = Rules(bedtime = Bedtime(enabled = true)))
-        ParentTheme { RulesScreen(withNight, {}, {}, {}, {}, {}) }
+        ParentTheme { RulesScreen(withNight, {}, {}, {}, {}, {}, {}) }
     }
 
     @Test fun report() = shoot("parent-5-report") { ParentTheme { ReportScreen(busy, onBack = {}) } }
 
     @Test
     @Config(qualifiers = "fr-$PHONE")
-    fun homeInFrench() = shoot("parent-fr-home") { ParentTheme { HomeScreen(busy, {}, {}, {}, {}) } }
+    fun homeInFrench() = shoot("parent-fr-home") { Home(busy) }
 
     @Test
     @Config(qualifiers = "en-$PHONE")

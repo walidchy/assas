@@ -92,8 +92,12 @@ class MainActivity : AppCompatActivity() {
 
         NavHost(nav, startDestination = HomeRoute) {
             composable<HomeRoute> {
+                // The names of the new apps come from the list of installed ones.
+                LaunchedEffect(state.newPackages) { if (state.newPackages.isNotEmpty()) viewModel.loadApps() }
                 HomeScreen(
                     state = state,
+                    apps = apps,
+                    onSettle = viewModel::settleNewApp,
                     onEnabled = viewModel::setEnabled,
                     onApps = { nav.navigate(AppsRoute) },
                     onRules = { nav.navigate(RulesRoute) },
@@ -109,6 +113,7 @@ class MainActivity : AppCompatActivity() {
                     state = state,
                     onRules = viewModel::setRules,
                     onProtect = viewModel::setProtectSettings,
+                    onLockNew = viewModel::setLockNewApps,
                     onGrade = viewModel::setGrade,
                     onNewPin = viewModel::setPin,
                     onBack = back,
