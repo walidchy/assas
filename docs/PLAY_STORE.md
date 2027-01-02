@@ -27,3 +27,10 @@ Check Play's payments policy before linking from the app to a payment page.
 ## Families policy
 Assas is a tool for parents. Set the target audience to adults, not children, and say so in the
 listing; otherwise the Families policy requirements apply.
+
+## Installing from a file in 2027
+Google is rolling out developer verification: since 30 September 2026 in Brazil, Indonesia, Singapore
+and Thailand, and for all certified Android phones in 2027. After that, an APK from a developer who is
+not registered installs only through adb or an "advanced flow". Students can ask for a free account
+that shares an app with up to 20 devices, which is enough for the first testers.
+https://developer.android.com/developer-verification

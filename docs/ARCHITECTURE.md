@@ -34,9 +34,12 @@ assas/
 6. Nothing happens on the screen when minutes end or bedtime starts, so no event comes.
    `Gate.msUntilChange` says when the answer will next be different and the service looks again
    at that moment (`lookAgain`), at every change of the state, and when the screen wakes up.
-7. After a restart the system starts the service some seconds after the home screen and cannot say
-   which app was opened meanwhile. The guard then sends the phone to its home screen once
-   (`Gate.startsFromHome`), so whoever opens that app again meets him.
+7. The service only hears what opens while it runs. The system starts it some seconds after the
+   phone, and again when it ended the process to save memory, and does not say what is in front.
+   The guard then sends the phone to its home screen once (`Gate.startsFromHome`), and everything
+   that opens from there is heard.
+8. `InstalledApps.neverLocked` names the phone app and the home screen of this phone. The gate lets
+   them through even when they are on the list.
 
 Two things the emulators taught: a video app told to leave floats its picture beside the guard,
 so the guard is started without the "user is leaving" hint; and from Android 11 an app does not
@@ -50,10 +53,15 @@ function on the state in `core` (`onDay`, `recordAnswer`, `grantUnlock`, `tryPin
 it can be tested without a phone. Backup is off: the state holds the PIN hash.
 
 PIN: PBKDF2 with a random salt. Five free tries, then a wait that doubles from 30 s to 15 min.
+The rescue code (eight digits, shown once) is stored the same way and shares the wait. It opens
+nothing by itself: it lets the parent choose a new PIN.
+
+What a code opened closes again when its screen leaves (`GuardActivity.onStop`, `MainActivity`), and
+an answer that comes after the parent left is dropped. Keep that in any new screen behind a code.
 
 ## UI
 
-`MainActivity` shows onboarding (language, PIN, grade, apps, accessibility disclosure) until it
+`MainActivity` shows onboarding (language, PIN, rescue code, grade, apps, accessibility disclosure) until it
 is done, then the parent area behind `PinGate`: home, apps, rules, report. It locks again when
 the activity stops. Dependencies are wired by hand in `AppContainer`; there is no DI library.
 

@@ -4,8 +4,14 @@ The order matters: find out whether parents want this before building more.
 
 ## 1. Test on a real phone (first)
 The emulators check the lock on every push, so this is about what they cannot show.
-- Install the debug APK on one Xiaomi, Oppo or Huawei phone and follow the maker's steps in the
-  parents' area. Is the guard still there after a night?
+- Get the APK: GitHub, Actions, the last green run on `main`, `assas-debug-apk`.
+- From Android 13 the accessibility switch is grey for an app installed from a file. On the app's
+  own page in the settings: ⋮, then "Allow restricted settings". The setup explains it too.
+- Install it on one Xiaomi, Oppo or Huawei phone and follow the maker's steps in the parents' area.
+  Is the guard still there after a night?
+- Try to remove it from the home screen with a long press. Some makers' home screens may uninstall
+  without the system's own question, and then the code is never asked. If one does, a device
+  administrator would stop it, at the price of a harder review on Google Play.
 - Hand the phone to a child for an afternoon and watch: split screen, notifications, safe mode.
 - Correct the package names and the steps of that maker (`ProtectedPackages`, `PhoneMaker`).
 
