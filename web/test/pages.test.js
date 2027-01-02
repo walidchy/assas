@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { PAGES, withHost } from "../tools/share-links.mjs";
 
 const root = fileURLToPath(new URL("../public/", import.meta.url));
 
@@ -23,5 +24,12 @@ test("no page loads anything from another host", async () => {
       if (/rel="(?:canonical|alternate)"/.test(tag)) continue;
       assert.doesNotMatch(tag, /(?:href|src)="(?:https?:)?\/\//, `${page}: ${tag}`);
     }
+  }
+});
+
+test("a shared link shows a picture with its whole address", async () => {
+  for (const page of PAGES) {
+    const html = withHost(await readFile(join(root, page), "utf8"), "assas.example");
+    assert.match(html, /<meta property="og:image" content="https:\/\/assas\.example\/share\.png">/, page);
   }
 });

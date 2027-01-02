@@ -10,7 +10,7 @@ const FR = {
   hero_2: "après les devoirs.",
   lead: "Assas, le gardien, se tient devant les applications de votre enfant. Pour entrer, il doit répondre à des questions de son niveau scolaire.",
   cta_signup: "Laisser mon numéro",
-  cta_game: "Essayez de le convaincre",
+  cta_try: "Essayer le gardien",
   status: "L'application est encore en test, sur Android. Laissez votre numéro et nous vous écrirons quand elle sera prête.",
   art: "Assas, un robot en djellaba, debout devant une porte verte, la nuit",
   how_title: "Comment ça marche",
@@ -112,8 +112,8 @@ if (!wanted && !/^ar/i.test(navigator.language || "") && /^fr/i.test(navigator.l
 if (wanted === "fr") setLang("fr");
 
 /* ---------- stars in the hero ---------- */
-$("#h-stars").innerHTML = Array.from({ length: 26 }, (_, i) =>
-  `<circle class="star" cx="${(i * 197) % 520}" cy="${6 + ((i * 83) % 84)}" r="${1.3 + (i % 3) * 0.6}"/>`).join("");
+$("#h-stars").innerHTML = Array.from({ length: 44 }, (_, i) =>
+  `<circle class="star" cx="${((i + 1) * 0.7548777 % 1) * 1600}" cy="${((i + 1) * 0.5698403 % 1) * 290}" r="${1.1 + (i % 3) * 0.5}"/>`).join("");
 
 /* ---------- signup ---------- */
 const form = $("#signup-form"), msg = $("#msg"), button = form.querySelector("button");

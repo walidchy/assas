@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node tools/share-links.mjs",
+  "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
