@@ -75,6 +75,9 @@ class GuardActivity : AppCompatActivity() {
 
         fun intent(context: Context, lockedPackage: String, decision: GateDecision): Intent =
             Intent(context, GuardActivity::class.java)
+                // The child did not choose to leave the app. Without this flag a video app would think so
+                // and shrink into a floating window that goes on playing beside the guard.
+                .addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 .putExtra(EXTRA_PACKAGE, lockedPackage)
                 .putExtra(EXTRA_DECISION, decision.name)
