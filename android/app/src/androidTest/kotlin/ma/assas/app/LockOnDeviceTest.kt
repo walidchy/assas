@@ -155,13 +155,13 @@ class LockOnDeviceTest {
     fun aVideoCannotEscapeIntoAFloatingWindow() {
         assumeTrue(app.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE))
         given { copy(unlockedUntilMs = Clock.nowMs() + 60_000) }
+        val before = timesFloated()
         openGame("--ez pip true")
         waitForFront("the game", ::isGame)
         SystemClock.sleep(1_500) // an app that is still opening does not float
         device.pressHome()
-        assertTrue("the fake game knows how to float", waitUntil(15) { floated() })
+        assertTrue("the fake game knows how to float", waitUntil(15) { timesFloated() == before + 1 })
         shell("am force-stop $GAME")
-        shell("logcat -c")
 
         given { copy(unlockedUntilMs = Clock.nowMs() + 6_000) }
         openGame("--ez pip true")
@@ -169,7 +169,7 @@ class LockOnDeviceTest {
         waitForFront("the guard", ::isGuard, seconds = 20)
         SystemClock.sleep(1_500)
         shot("4-no-floating-window")
-        assertTrue("the video kept playing in a floating window over the guard", !floated())
+        assertEquals("the video kept playing in a floating window over the guard", before + 1, timesFloated())
     }
 
     @Test
@@ -270,7 +270,9 @@ class LockOnDeviceTest {
     private fun isGuard(front: String) = front.endsWith(".guard.GuardActivity")
     private fun isGame(front: String) = front.startsWith("$GAME/")
     private fun isHome(front: String) = front.startsWith("$home/")
-    private fun floated() = "entered-pip" in shell("logcat -d -s FakeGame:I")
+
+    /** Counted rather than cleared between two looks: Android 10 does not always clear its log. */
+    private fun timesFloated() = shell("logcat -d -s FakeGame:I").lines().count { "entered-pip" in it }
 
     /** The activity in front as the system reports it, for example "com.android.settings/.Settings". */
     private fun front(): String =
