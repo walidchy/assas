@@ -15,9 +15,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import ma.assas.core.state.AssasState
+import ma.assas.core.state.PinResult
+import ma.assas.core.state.tryPin
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -72,3 +75,18 @@ class StateStore(context: Context, scope: CoroutineScope) {
         return next
     }
 }
+
+/**
+ * Checks a typed code and remembers the outcome. The store runs its changes where it is called from,
+ * and the hash is slow on purpose, so this keeps it off the main thread.
+ */
+suspend fun StateStore.checkPin(typed: String, nowMs: Long, openSession: Boolean = true): PinResult =
+    withContext(Dispatchers.Default) {
+        var verdict: PinResult = PinResult.Wrong
+        update { state ->
+            val (next, result) = state.tryPin(typed, nowMs, openSession)
+            verdict = result
+            next
+        }
+        verdict
+    }

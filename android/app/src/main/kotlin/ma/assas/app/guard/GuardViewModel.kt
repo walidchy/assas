@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ma.assas.app.AppContainer
+import ma.assas.app.data.checkPin
 import ma.assas.app.util.Clock
 import ma.assas.core.questions.QuestionPicker
 import ma.assas.core.quiz.Outcome
@@ -19,7 +20,6 @@ import ma.assas.core.state.PinResult
 import ma.assas.core.state.grantExtra
 import ma.assas.core.state.grantUnlock
 import ma.assas.core.state.recordAnswer
-import ma.assas.core.state.tryPin
 
 /** What the guard screen shows. */
 sealed interface GuardUi {
@@ -53,11 +53,17 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
     private var mode: GateDecision? = null
 
     fun show(decision: GateDecision) {
-        // The service may call again for the same reason while the child is mid-quiz: keep the quiz.
-        if (decision == mode && _ui.value !is GuardUi.Loading && !_release.value) return
+        // The service may call again for the same reason while someone is busy here: keep their screen.
+        if (decision == mode && isBusy(_ui.value) && !_release.value) return
         mode = decision
         _release.value = false
         standAt(decision)
+    }
+
+    /** A child in a quiz or a parent at the pad. At the door itself the guard reads the rules again each time. */
+    private fun isBusy(ui: GuardUi): Boolean = when (ui) {
+        is GuardUi.Asking, is GuardUi.Passed, is GuardUi.ParentPin, GuardUi.ExtraTime -> true
+        GuardUi.Loading, is GuardUi.Intro, is GuardUi.CapReached, is GuardUi.Night -> false
     }
 
     private fun standAt(decision: GateDecision) {
@@ -81,7 +87,10 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
         _ui.value = GuardUi.ParentPin(atDoor = true)
     }
 
-    /** Leaves the parents' pad and stands at the door again. False when the guard was there already. */
+    /**
+     * Leaves the parents' pad and stands at the door again. False when the guard was there already.
+     * Called too when the guard goes off the screen: what the code opened must not wait for the child.
+     */
     fun backToDoor(): Boolean {
         val ui = _ui.value
         val withParent = ui is GuardUi.ExtraTime || (ui is GuardUi.ParentPin && ui.atDoor)
@@ -102,6 +111,7 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
     fun startQuiz() {
         viewModelScope.launch {
             val p = container.questions.picker().also { picker = it }
+            if (_ui.value !is GuardUi.Intro) return@launch // a second tap, while the bank was being read
             val state = container.store.state.value
             val first = p.next(state.grade, state.recentQuestionIds)
             _ui.value = GuardUi.Asking(Quiz.start(state.rules.questionsPerUnlock, first))
@@ -141,13 +151,9 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
     fun submitPin(pin: String) {
         val atDoor = (_ui.value as? GuardUi.ParentPin ?: return).atDoor
         viewModelScope.launch {
-            var verdict: PinResult = PinResult.Wrong
-            container.store.update { state ->
-                val (next, result) = state.tryPin(pin, Clock.nowMs(), openSession = !atDoor)
-                verdict = result
-                next
-            }
-            when (val v = verdict) {
+            val verdict = container.store.checkPin(pin, Clock.nowMs(), openSession = !atDoor)
+            if (_ui.value !is GuardUi.ParentPin) return@launch // the parent walked away while the code was checked
+            when (verdict) {
                 PinResult.Ok, PinResult.NoPinSet -> if (atDoor) {
                     _ui.value = GuardUi.ExtraTime
                 } else {
@@ -156,7 +162,7 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
                     _release.value = true
                 }
                 PinResult.Wrong -> _ui.update { GuardUi.ParentPin(PinError.Wrong, atDoor = atDoor) }
-                is PinResult.Locked -> _ui.update { GuardUi.ParentPin(PinError.Locked(v.untilMs), atDoor = atDoor) }
+                is PinResult.Locked -> _ui.update { GuardUi.ParentPin(PinError.Locked(verdict.untilMs), atDoor = atDoor) }
             }
         }
     }

@@ -64,6 +64,11 @@ class GuardActivity : AppCompatActivity() {
         viewModel.show(decisionOf(intent))
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) viewModel.backToDoor()
+    }
+
     /** From the parents' pad back to the door, and from the door to the home screen. */
     private fun stepBack() {
         if (viewModel.backToDoor()) return

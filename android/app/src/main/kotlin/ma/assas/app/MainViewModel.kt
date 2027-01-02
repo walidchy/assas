@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ma.assas.app.data.AppEntry
+import ma.assas.app.data.checkPin
 import ma.assas.app.guard.PinError
 import ma.assas.app.util.Clock
 import ma.assas.core.model.Grade
@@ -19,7 +20,6 @@ import ma.assas.core.state.AssasState
 import ma.assas.core.state.PinResult
 import ma.assas.core.state.Rules
 import ma.assas.core.state.settleNew
-import ma.assas.core.state.tryPin
 
 /** State and actions for the parents' side: first setup, the code gate, rules and report. */
 class MainViewModel(private val container: AppContainer) : ViewModel() {
@@ -75,19 +75,13 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     /** Checks the code typed at the parents' gate; [onOk] runs when it is right. */
     fun checkPin(pin: String, onOk: () -> Unit) {
         viewModelScope.launch {
-            var verdict: PinResult = PinResult.Wrong
-            container.store.update { state ->
-                val (next, result) = state.tryPin(pin, Clock.nowMs())
-                verdict = result
-                next
-            }
-            when (val v = verdict) {
+            when (val verdict = container.store.checkPin(pin, Clock.nowMs())) {
                 PinResult.Ok, PinResult.NoPinSet -> {
                     _pinError.value = null
                     onOk()
                 }
                 PinResult.Wrong -> _pinError.value = PinError.Wrong
-                is PinResult.Locked -> _pinError.value = PinError.Locked(v.untilMs)
+                is PinResult.Locked -> _pinError.value = PinError.Locked(verdict.untilMs)
             }
         }
     }
