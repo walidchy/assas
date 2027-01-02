@@ -37,7 +37,7 @@ class GuardAccessibilityService : AccessibilityService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
-    private val recheck = Runnable { foreground?.let(::evaluate) }
+    private val recheck = Runnable(::lookAgain)
     private val activityCache = HashMap<ComponentName, Boolean>()
 
     private lateinit var appContainer: AppContainer
@@ -78,6 +78,12 @@ class GuardAccessibilityService : AccessibilityService() {
             protectedPackages = ProtectedPackages.ALL,
         )
         if (decision != GateDecision.ALLOW) startActivity(GuardActivity.intent(this, pkg, decision))
+    }
+
+    /** Judges the app in front once more, then waits for the next moment that can change the answer. */
+    private fun lookAgain() {
+        foreground?.let(::evaluate)
+        scheduleRecheck(appContainer.store.state.value)
     }
 
     /** Looks again at the app in front the moment earned time, or a parent's session, runs out. */
