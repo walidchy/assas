@@ -157,6 +157,7 @@ class LockOnDeviceTest {
         given { copy(unlockedUntilMs = Clock.nowMs() + 60_000) }
         openGame("--ez pip true")
         waitForFront("the game", ::isGame)
+        SystemClock.sleep(1_500) // an app that is still opening does not float
         device.pressHome()
         assertTrue("the fake game knows how to float", waitUntil(15) { floated() })
         shell("am force-stop $GAME")

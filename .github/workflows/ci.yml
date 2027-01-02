@@ -72,7 +72,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           working-directory: android
-          script: ./gradlew :app:connectedDebugAndroidTest && ./scripts/check-after-reboot.sh
+          script: ./scripts/try-the-lock.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
