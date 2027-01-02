@@ -25,7 +25,7 @@ class BedtimeTest {
     private fun at(hour: Int, minute: Int = 0) = hour * 60 + minute
 
     private fun decide(state: AssasState, minute: Int, pkg: String = "game") =
-        Gate.decide(state, pkg, now, "2026-12-30", minute, "ma.assas.app", setOf("settings"))
+        Gate.decide(state, pkg, now, "2026-12-30", minute, "ma.assas.app", setOf("settings"), setOf("phone"))
 
     @Test
     fun `the night goes over midnight and ends in the morning`() {

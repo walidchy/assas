@@ -33,6 +33,7 @@ object Gate {
         minuteOfDay: Int,
         ownPackage: String,
         protectedPackages: Set<String>,
+        neverLocked: Set<String>,
     ): GateDecision {
         if (!state.onboarded || !state.enabled) return GateDecision.ALLOW
         if (packageName == ownPackage) return GateDecision.ALLOW
@@ -41,7 +42,8 @@ object Gate {
             return if (state.isParentSession(nowMs)) GateDecision.ALLOW else GateDecision.REQUIRE_PIN
         }
 
-        if (packageName !in state.lockedPackages) return GateDecision.ALLOW
+        // Whatever the list says: a child can always call, and always walk away to the home screen.
+        if (packageName !in state.lockedPackages || packageName in neverLocked) return GateDecision.ALLOW
         if (state.isExtraTime(nowMs)) return GateDecision.ALLOW
         // The night ends play time that was earned before it.
         if (state.rules.bedtime.covers(minuteOfDay)) return GateDecision.BEDTIME

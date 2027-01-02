@@ -28,6 +28,7 @@ class GateAndStateTest {
 
     private val own = "ma.assas.app"
     private val settings = setOf("com.android.settings")
+    private val neverLocked = setOf("com.google.android.dialer", "com.android.launcher3")
     private val tiktok = "com.zhiliaoapp.musically"
     private val day = "2026-12-30"
     private val now = 1_000_000L
@@ -37,7 +38,7 @@ class GateAndStateTest {
     private val noon = 12 * 60
 
     private fun decide(state: AssasState, pkg: String, at: Long = now, date: String = day, minute: Int = noon) =
-        Gate.decide(state, pkg, at, date, minute, own, settings)
+        Gate.decide(state, pkg, at, date, minute, own, settings, neverLocked)
 
     @Test
     fun `nothing is locked before setup or when switched off`() {
@@ -87,6 +88,13 @@ class GateAndStateTest {
         assertEquals("2027-01-02", week.last().date)
         assertEquals(listOf(0, 30, 0, 0, 15, 0, 0), week.map { it.earnedMinutes })
         assertEquals(15, week[4].extraMinutes)
+    }
+
+    @Test
+    fun `the phone and the home screen stay open even when they are on the list`() {
+        val careless = ready.copy(lockedPackages = setOf(tiktok) + neverLocked)
+        for (pkg in neverLocked) assertEquals(GateDecision.ALLOW, decide(careless, pkg))
+        assertEquals(GateDecision.ASK_QUESTIONS, decide(careless, tiktok))
     }
 
     @Test

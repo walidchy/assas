@@ -131,6 +131,7 @@ class GuardAccessibilityService : AccessibilityService() {
             minuteOfDay = Clock.minuteOfDay(),
             ownPackage = packageName,
             protectedPackages = ProtectedPackages.ALL,
+            neverLocked = appContainer.installedApps.neverLocked(),
         )
         if (decision != GateDecision.ALLOW) startActivity(GuardActivity.intent(this, pkg, decision))
     }

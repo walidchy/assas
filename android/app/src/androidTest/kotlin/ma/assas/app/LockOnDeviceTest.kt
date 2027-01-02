@@ -3,6 +3,7 @@ package ma.assas.app
 import android.app.UiAutomation
 import android.content.pm.PackageManager
 import android.os.SystemClock
+import android.telecom.TelecomManager
 import android.view.accessibility.AccessibilityManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -184,8 +185,7 @@ class LockOnDeviceTest {
 
     @Test
     fun atNight_onlyAParentOpensTheDoor_andNotTheSettings() {
-        val now = Clock.minuteOfDay()
-        given { copy(rules = Rules(bedtime = Bedtime(enabled = true, fromMinute = now - 60, toMinute = now + 60).normalized())) }
+        given { copy(rules = Rules(bedtime = nightNow())) }
         openGame()
         waitForFront("the guard", ::isGuard)
         assertTrue("no questions at night", device.findObject(By.text(text(R.string.guard_start))) == null)
@@ -199,6 +199,25 @@ class LockOnDeviceTest {
 
         shell("am start -a android.settings.SETTINGS")
         waitForFront("the guard", ::isGuard)
+    }
+
+    @Test
+    fun minutesAParentDidNotHandOut_areNotLeftForTheChild() {
+        given()
+        openGame()
+        waitForFront("the guard", ::isGuard)
+        tap(text(R.string.guard_parent))
+        typeCode(CODE)
+        val minutes = By.text(app.getString(R.string.guard_extra_minutes, 60))
+        assertTrue("the parent can choose", device.wait(Until.hasObject(minutes), 5_000))
+
+        // The parent is called away and leaves with the Home button.
+        device.pressHome()
+        waitForFront("the home screen", ::isHome)
+        openGame()
+        waitForFront("the guard", ::isGuard)
+        assertTrue("the guard asks again", device.wait(Until.hasObject(By.text(text(R.string.guard_start))), 5_000))
+        assertTrue("the child cannot choose", !device.hasObject(minutes))
     }
 
     @Test
@@ -220,6 +239,20 @@ class LockOnDeviceTest {
         shell("am start -a android.intent.action.DELETE -d package:$GAME")
         waitForFront("the guard", ::isGuard)
         assertTrue(device.wait(Until.hasObject(By.text(text(R.string.guard_pin_title))), 5_000))
+    }
+
+    @Test
+    fun thePhoneAndTheHomeScreen_areNeverLocked() {
+        val phone = app.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+        assumeTrue(phone != null)
+        // Even if they got on the list, at night, with no minutes left.
+        given { copy(lockedPackages = setOf(phone!!, device.launcherPackageName), rules = rules.copy(bedtime = nightNow())) }
+        shell("am start -a android.intent.action.DIAL")
+        waitForFront("the phone", { it.startsWith("$phone/") })
+        staysInFront("the phone", seconds = 2) { it.startsWith("$phone/") }
+        device.pressHome()
+        waitForFront("the home screen", ::isHome)
+        staysInFront("the home screen", seconds = 2, ::isHome)
     }
 
     @Test
@@ -260,6 +293,12 @@ class LockOnDeviceTest {
                 ).change()
             }
         }
+    }
+
+    /** A bedtime that began an hour ago, whatever the clock of this phone says. */
+    private fun nightNow(): Bedtime {
+        val now = Clock.minuteOfDay()
+        return Bedtime(enabled = true, fromMinute = now - 60, toMinute = now + 60).normalized()
     }
 
     private fun openGame(extras: String = "") {
