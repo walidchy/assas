@@ -53,15 +53,12 @@ object Gate {
     }
 
     /**
-     * Whether the guard sends the phone to its home screen when he takes his place. After a restart the system
-     * calls him some seconds late and cannot say which app was opened meanwhile: from the home screen on,
-     * whoever opens it again meets him.
+     * Whether the guard sends the phone to its home screen when he takes his place without knowing what is in
+     * front. The system starts him some seconds after the phone, and again when it ended his process to save
+     * memory. It does not say which app was opened meanwhile: from the home screen on, he hears everything.
      */
-    fun startsFromHome(state: AssasState, nowMs: Long, sinceStartMs: Long): Boolean =
-        sinceStartMs < JUST_STARTED_MS && state.onboarded && state.enabled &&
-            state.lockedPackages.isNotEmpty() && !state.isParentSession(nowMs)
-
-    private const val JUST_STARTED_MS = 5 * 60_000L
+    fun startsFromHome(state: AssasState, nowMs: Long): Boolean =
+        state.onboarded && state.enabled && state.lockedPackages.isNotEmpty() && !state.isParentSession(nowMs)
 
     /**
      * How long until the answer of [decide] can change by itself, or null when it cannot:

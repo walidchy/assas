@@ -238,14 +238,12 @@ class GateAndStateTest {
     }
 
     @Test
-    fun `right after a restart the guard starts from the home screen, and only when he has something to keep`() {
-        val minute = 60_000L
-        val guarded = AssasState(onboarded = true, lockedPackages = setOf("game"))
-        assertTrue(Gate.startsFromHome(guarded, nowMs = 1_000, sinceStartMs = minute))
-        assertFalse(Gate.startsFromHome(guarded, nowMs = 1_000, sinceStartMs = 60 * minute))
-        assertFalse(Gate.startsFromHome(guarded.copy(enabled = false), 1_000, minute))
-        assertFalse(Gate.startsFromHome(guarded.copy(lockedPackages = emptySet()), 1_000, minute))
-        assertFalse(Gate.startsFromHome(guarded.copy(onboarded = false), 1_000, minute))
-        assertFalse(Gate.startsFromHome(guarded.copy(parentUntilMs = 5_000), 1_000, minute))
+    fun `a guard who does not know what is open starts from the home screen, if he has something to keep`() {
+        assertTrue(Gate.startsFromHome(ready, now))
+        assertFalse(Gate.startsFromHome(ready.copy(enabled = false), now))
+        assertFalse(Gate.startsFromHome(ready.copy(lockedPackages = emptySet()), now))
+        assertFalse(Gate.startsFromHome(ready.copy(onboarded = false), now))
+        // A parent who just typed the code is switching the service on in the settings.
+        assertFalse(Gate.startsFromHome(ready.copy(parentUntilMs = now + 1), now))
     }
 }
