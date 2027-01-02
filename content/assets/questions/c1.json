@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "C1",
   "items": [
     {
@@ -48,6 +48,51 @@
       ]
     },
     {
+      "id": "c1-fr-05",
+      "subject": "FRENCH",
+      "q": "Dans « Il part demain », « demain » est un complément de…",
+      "choices": [
+        "temps",
+        "lieu",
+        "manière",
+        "cause"
+      ]
+    },
+    {
+      "id": "c1-fr-06",
+      "subject": "FRENCH",
+      "q": "Quel mot vient de la même famille que « terre » ?",
+      "choices": [
+        "atterrir",
+        "terrible",
+        "terminer",
+        "tertiaire"
+      ]
+    },
+    {
+      "id": "c1-fr-07",
+      "subject": "FRENCH",
+      "q": "Quel est le niveau de langue du mot « bagnole » ?",
+      "choices": [
+        "familier",
+        "courant",
+        "soutenu",
+        "technique"
+      ]
+    },
+    {
+      "id": "c1-fr-08",
+      "subject": "FRENCH",
+      "q": "Quel pronom remplace « à Sara » dans « Je parle à Sara » ?",
+      "choices": [
+        "lui",
+        "la",
+        "leur",
+        "elle"
+      ],
+      "why": "Je lui parle."
+    },
+    {
       "id": "c1-ar-01",
       "subject": "ARABIC",
       "q": "ما إعراب «مسرعًا» في «جاء الولد مسرعًا»؟",
@@ -81,6 +126,39 @@
       ]
     },
     {
+      "id": "c1-ar-04",
+      "subject": "ARABIC",
+      "q": "ما إعراب «محمد» في «جاء محمد»؟",
+      "choices": [
+        "فاعل",
+        "مفعول به",
+        "مبتدأ",
+        "خبر"
+      ]
+    },
+    {
+      "id": "c1-ar-05",
+      "subject": "ARABIC",
+      "q": "ما وزن كلمة «كاتب»؟",
+      "choices": [
+        "فاعل",
+        "مفعول",
+        "فعيل",
+        "فعال"
+      ]
+    },
+    {
+      "id": "c1-ar-06",
+      "subject": "ARABIC",
+      "q": "ما أداة النصب في «لن أتأخر»؟",
+      "choices": [
+        "لن",
+        "أتأخر",
+        "لا توجد أداة",
+        "لم"
+      ]
+    },
+    {
       "id": "c1-sc-01",
       "subject": "SCIENCE",
       "q": "Quelle est l'unité de la masse dans le système international ?",
@@ -111,6 +189,40 @@
         "0 °C",
         "50 °C",
         "37 °C"
+      ]
+    },
+    {
+      "id": "c1-sc-04",
+      "subject": "SCIENCE",
+      "q": "À quel groupe appartient l'araignée ?",
+      "choices": [
+        "les arachnides",
+        "les insectes",
+        "les crustacés",
+        "les reptiles"
+      ],
+      "why": "Elle a huit pattes, un insecte en a six."
+    },
+    {
+      "id": "c1-sc-05",
+      "subject": "SCIENCE",
+      "q": "Quel appareil mesure la masse ?",
+      "choices": [
+        "la balance",
+        "le thermomètre",
+        "le chronomètre",
+        "le voltmètre"
+      ]
+    },
+    {
+      "id": "c1-sc-06",
+      "subject": "SCIENCE",
+      "q": "Comment s'appelle le passage de l'état solide à l'état liquide ?",
+      "choices": [
+        "la fusion",
+        "la vaporisation",
+        "la solidification",
+        "la condensation"
       ]
     }
   ]

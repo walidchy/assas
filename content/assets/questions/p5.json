@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "P5",
   "items": [
     {
@@ -50,6 +50,52 @@
       "why": "Il lit quoi ? Un livre intéressant."
     },
     {
+      "id": "p5-fr-05",
+      "subject": "FRENCH",
+      "q": "Complète : « Il a mis … chaussures. »",
+      "choices": [
+        "ses",
+        "ces",
+        "c'est",
+        "s'est"
+      ],
+      "why": "« ses » : les siennes."
+    },
+    {
+      "id": "p5-fr-06",
+      "subject": "FRENCH",
+      "q": "Quel est le préfixe dans « impossible » ?",
+      "choices": [
+        "im-",
+        "-ible",
+        "poss-",
+        "possi-"
+      ]
+    },
+    {
+      "id": "p5-fr-07",
+      "subject": "FRENCH",
+      "q": "Quel mot est une préposition ?",
+      "choices": [
+        "sous",
+        "manger",
+        "bleu",
+        "vite"
+      ]
+    },
+    {
+      "id": "p5-fr-08",
+      "subject": "FRENCH",
+      "q": "Quel est le féminin de « neuf » dans « un vélo neuf » ?",
+      "choices": [
+        "neuve",
+        "neufe",
+        "neuves",
+        "neuf"
+      ],
+      "why": "Une voiture neuve."
+    },
+    {
       "id": "p5-ar-01",
       "subject": "ARABIC",
       "q": "في جملة «قرأت البنت القصة»، ما إعراب «القصة»؟",
@@ -84,6 +130,39 @@
       "why": "تبدأ باسم، فهي جملة اسمية."
     },
     {
+      "id": "p5-ar-04",
+      "subject": "ARABIC",
+      "q": "ما خبر الجملة «الجو جميل»؟",
+      "choices": [
+        "جميل",
+        "الجو",
+        "لا يوجد خبر",
+        "الجو جميل"
+      ]
+    },
+    {
+      "id": "p5-ar-05",
+      "subject": "ARABIC",
+      "q": "ما الفعل الماضي من «يكتب»؟",
+      "choices": [
+        "كتب",
+        "اكتب",
+        "كاتب",
+        "مكتوب"
+      ]
+    },
+    {
+      "id": "p5-ar-06",
+      "subject": "ARABIC",
+      "q": "ما ضد كلمة «النجاح»؟",
+      "choices": [
+        "الفشل",
+        "الفوز",
+        "العمل",
+        "الأمل"
+      ]
+    },
+    {
       "id": "p5-sc-01",
       "subject": "SCIENCE",
       "q": "ما هو الكوكب الأقرب إلى الشمس؟",
@@ -114,6 +193,40 @@
         "الرياح",
         "الماء",
         "الفحم"
+      ]
+    },
+    {
+      "id": "p5-sc-04",
+      "subject": "SCIENCE",
+      "q": "أي غذاء غني بالكالسيوم؟",
+      "choices": [
+        "الحليب",
+        "السكر",
+        "الزيت",
+        "الأرز"
+      ]
+    },
+    {
+      "id": "p5-sc-05",
+      "subject": "SCIENCE",
+      "q": "كم يستغرق دوران الأرض حول نفسها؟",
+      "choices": [
+        "24 ساعة",
+        "365 يوما",
+        "12 ساعة",
+        "30 يوما"
+      ],
+      "why": "أما دورانها حول الشمس فيستغرق سنة."
+    },
+    {
+      "id": "p5-sc-06",
+      "subject": "SCIENCE",
+      "q": "أي حاسة مركزها اللسان؟",
+      "choices": [
+        "الذوق",
+        "الشم",
+        "السمع",
+        "البصر"
       ]
     }
   ]

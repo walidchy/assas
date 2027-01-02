@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "C2",
   "items": [
     {
@@ -49,6 +49,52 @@
       "why": "mais, ou, et, donc, or, ni, car"
     },
     {
+      "id": "c2-fr-05",
+      "subject": "FRENCH",
+      "q": "Un récit qui commence par « Il était une fois » est souvent un…",
+      "choices": [
+        "conte",
+        "reportage",
+        "roman policier",
+        "poème"
+      ]
+    },
+    {
+      "id": "c2-fr-06",
+      "subject": "FRENCH",
+      "q": "Quel est le sens du préfixe « anti- » ?",
+      "choices": [
+        "contre",
+        "avant",
+        "avec",
+        "sans"
+      ]
+    },
+    {
+      "id": "c2-fr-07",
+      "subject": "FRENCH",
+      "q": "« Ses cheveux sont de l'or » est une…",
+      "choices": [
+        "métaphore",
+        "comparaison",
+        "énumération",
+        "litote"
+      ],
+      "why": "Il n'y a pas de « comme »."
+    },
+    {
+      "id": "c2-fr-08",
+      "subject": "FRENCH",
+      "q": "Complète : « Les fleurs que j'ai … sont belles. »",
+      "choices": [
+        "cueillies",
+        "cueilli",
+        "cueillie",
+        "cueillis"
+      ],
+      "why": "Le COD « que » (les fleurs) est placé avant."
+    },
+    {
       "id": "c2-ar-01",
       "subject": "ARABIC",
       "q": "ما إعراب «كتابًا» في «اشتريت عشرين كتابًا»؟",
@@ -82,6 +128,39 @@
       ]
     },
     {
+      "id": "c2-ar-04",
+      "subject": "ARABIC",
+      "q": "ما جواب الشرط في «إن تدرس تنجح»؟",
+      "choices": [
+        "تنجح",
+        "تدرس",
+        "إن",
+        "لا يوجد جواب"
+      ]
+    },
+    {
+      "id": "c2-ar-05",
+      "subject": "ARABIC",
+      "q": "ما اسم المفعول من الفعل «فتح»؟",
+      "choices": [
+        "مفتوح",
+        "فاتح",
+        "مفتاح",
+        "فتح"
+      ]
+    },
+    {
+      "id": "c2-ar-06",
+      "subject": "ARABIC",
+      "q": "ما نوع الأسلوب في «يا أحمد، أقبل!»؟",
+      "choices": [
+        "نداء",
+        "تعجب",
+        "نفي",
+        "استفهام"
+      ]
+    },
+    {
       "id": "c2-sc-01",
       "subject": "SCIENCE",
       "q": "Quelle est la formule chimique de l'eau ?",
@@ -112,6 +191,39 @@
         "le dioxyde de carbone",
         "le diazote",
         "le méthane"
+      ]
+    },
+    {
+      "id": "c2-sc-04",
+      "subject": "SCIENCE",
+      "q": "Quel est le symbole chimique du fer ?",
+      "choices": [
+        "Fe",
+        "F",
+        "Fr",
+        "Ir"
+      ]
+    },
+    {
+      "id": "c2-sc-05",
+      "subject": "SCIENCE",
+      "q": "Quel appareil mesure l'intensité du courant ?",
+      "choices": [
+        "l'ampèremètre",
+        "le voltmètre",
+        "la balance",
+        "le baromètre"
+      ]
+    },
+    {
+      "id": "c2-sc-06",
+      "subject": "SCIENCE",
+      "q": "Quelle cellule transporte le dioxygène dans le sang ?",
+      "choices": [
+        "le globule rouge",
+        "le globule blanc",
+        "la plaquette",
+        "le neurone"
       ]
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "P4",
   "items": [
     {
@@ -50,6 +50,51 @@
       ]
     },
     {
+      "id": "p4-fr-05",
+      "subject": "FRENCH",
+      "q": "Quel est le féminin de « un acteur » ?",
+      "choices": [
+        "une actrice",
+        "une acteur",
+        "une acteuse",
+        "une action"
+      ]
+    },
+    {
+      "id": "p4-fr-06",
+      "subject": "FRENCH",
+      "q": "Quel mot est un synonyme de « débuter » ?",
+      "choices": [
+        "commencer",
+        "finir",
+        "tomber",
+        "oublier"
+      ]
+    },
+    {
+      "id": "p4-fr-07",
+      "subject": "FRENCH",
+      "q": "Dans « Le chat noir dort », quel mot est l'adjectif ?",
+      "choices": [
+        "noir",
+        "chat",
+        "dort",
+        "le"
+      ]
+    },
+    {
+      "id": "p4-fr-08",
+      "subject": "FRENCH",
+      "q": "Comment écrit-on 80 en lettres ?",
+      "choices": [
+        "quatre-vingts",
+        "quatre-vingt",
+        "quatres-vingt",
+        "quatres-vingts"
+      ],
+      "why": "« vingt » prend un s dans 80, mais pas dans 81."
+    },
+    {
       "id": "p4-ar-01",
       "subject": "ARABIC",
       "q": "في جملة «كتب التلميذ الدرس»، ما هو الفاعل؟",
@@ -84,6 +129,40 @@
       ]
     },
     {
+      "id": "p4-ar-04",
+      "subject": "ARABIC",
+      "q": "في جملة «أكل الولد التفاحة»، ما هو المفعول به؟",
+      "choices": [
+        "التفاحة",
+        "الولد",
+        "أكل",
+        "لا يوجد مفعول به"
+      ],
+      "why": "المفعول به هو ما وقع عليه الفعل."
+    },
+    {
+      "id": "p4-ar-05",
+      "subject": "ARABIC",
+      "q": "ما جمع كلمة «مدرسة»؟",
+      "choices": [
+        "مدارس",
+        "مدرستان",
+        "دروس",
+        "مدرسون"
+      ]
+    },
+    {
+      "id": "p4-ar-06",
+      "subject": "ARABIC",
+      "q": "ما مرادف كلمة «بيت»؟",
+      "choices": [
+        "منزل",
+        "شارع",
+        "حديقة",
+        "نافذة"
+      ]
+    },
+    {
       "id": "p4-sc-01",
       "subject": "SCIENCE",
       "q": "ماذا تمتص النباتات من الهواء لصنع غذائها؟",
@@ -114,6 +193,41 @@
         "100 درجة",
         "50 درجة",
         "10 درجات"
+      ]
+    },
+    {
+      "id": "p4-sc-04",
+      "subject": "SCIENCE",
+      "q": "ما أقرب نجم إلى الأرض؟",
+      "choices": [
+        "الشمس",
+        "القمر",
+        "المريخ",
+        "الزهرة"
+      ],
+      "why": "القمر ليس نجما، فهو يعكس ضوء الشمس."
+    },
+    {
+      "id": "p4-sc-05",
+      "subject": "SCIENCE",
+      "q": "عند أي درجة حرارة يغلي الماء؟",
+      "choices": [
+        "100 درجة",
+        "50 درجة",
+        "0 درجة",
+        "200 درجة"
+      ],
+      "why": "عند مستوى سطح البحر."
+    },
+    {
+      "id": "p4-sc-06",
+      "subject": "SCIENCE",
+      "q": "ما الذي يحمي الدماغ؟",
+      "choices": [
+        "الجمجمة",
+        "الأضلاع",
+        "العمود الفقري",
+        "الجلد"
       ]
     }
   ]

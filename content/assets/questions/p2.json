@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "P2",
   "items": [
     {
@@ -49,6 +49,51 @@
       ]
     },
     {
+      "id": "p2-fr-05",
+      "subject": "FRENCH",
+      "q": "Complète : « … maison est grande. »",
+      "choices": [
+        "La",
+        "Le",
+        "Les",
+        "Un"
+      ],
+      "why": "« maison » est un nom féminin."
+    },
+    {
+      "id": "p2-fr-06",
+      "subject": "FRENCH",
+      "q": "Quel est le féminin de « un chanteur » ?",
+      "choices": [
+        "une chanteuse",
+        "une chanteur",
+        "une chante",
+        "un chanteuse"
+      ]
+    },
+    {
+      "id": "p2-fr-07",
+      "subject": "FRENCH",
+      "q": "Quel mot rime avec « bateau » ?",
+      "choices": [
+        "gâteau",
+        "lapin",
+        "fleur",
+        "école"
+      ]
+    },
+    {
+      "id": "p2-fr-08",
+      "subject": "FRENCH",
+      "q": "Dans quel mot entend-on le son « ou » ?",
+      "choices": [
+        "loup",
+        "lune",
+        "lion",
+        "lait"
+      ]
+    },
+    {
       "id": "p2-ar-01",
       "subject": "ARABIC",
       "q": "ما جمع كلمة «ولد»؟",
@@ -83,6 +128,39 @@
       "why": "الفعل يدل على عمل: يلعب."
     },
     {
+      "id": "p2-ar-04",
+      "subject": "ARABIC",
+      "q": "ما مؤنث كلمة «معلم»؟",
+      "choices": [
+        "معلمة",
+        "معلمون",
+        "علم",
+        "معلمان"
+      ]
+    },
+    {
+      "id": "p2-ar-05",
+      "subject": "ARABIC",
+      "q": "ما جمع كلمة «شجرة»؟",
+      "choices": [
+        "أشجار",
+        "شجرتان",
+        "شجيرة",
+        "مشجر"
+      ]
+    },
+    {
+      "id": "p2-ar-06",
+      "subject": "ARABIC",
+      "q": "أي كلمة تنتهي بتاء مربوطة؟",
+      "choices": [
+        "مدرسة",
+        "بيت",
+        "بنت",
+        "وقت"
+      ]
+    },
+    {
       "id": "p2-sc-01",
       "subject": "SCIENCE",
       "q": "كم فصلا في السنة؟",
@@ -114,6 +192,39 @@
         "من الغرب",
         "من الشمال",
         "من الجنوب"
+      ]
+    },
+    {
+      "id": "p2-sc-04",
+      "subject": "SCIENCE",
+      "q": "أي جزء من النبتة يمتص الماء من التربة؟",
+      "choices": [
+        "الجذور",
+        "الأوراق",
+        "الأزهار",
+        "الثمار"
+      ]
+    },
+    {
+      "id": "p2-sc-05",
+      "subject": "SCIENCE",
+      "q": "كم شهرا في السنة؟",
+      "choices": [
+        "12",
+        "10",
+        "7",
+        "30"
+      ]
+    },
+    {
+      "id": "p2-sc-06",
+      "subject": "SCIENCE",
+      "q": "ماذا يجب أن نفعل قبل الأكل؟",
+      "choices": [
+        "نغسل أيدينا",
+        "ننام",
+        "نجري",
+        "نلعب"
       ]
     }
   ]

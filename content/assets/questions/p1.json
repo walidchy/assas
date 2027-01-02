@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "P1",
   "items": [
     {
@@ -48,6 +48,51 @@
       ]
     },
     {
+      "id": "p1-fr-05",
+      "subject": "FRENCH",
+      "q": "Quel mot commence par la lettre « s » ?",
+      "choices": [
+        "soleil",
+        "lune",
+        "table",
+        "chat"
+      ]
+    },
+    {
+      "id": "p1-fr-06",
+      "subject": "FRENCH",
+      "q": "Combien de syllabes y a-t-il dans le mot « papa » ?",
+      "choices": [
+        "2",
+        "1",
+        "3",
+        "4"
+      ],
+      "why": "pa - pa"
+    },
+    {
+      "id": "p1-fr-07",
+      "subject": "FRENCH",
+      "q": "Quel mot désigne une couleur ?",
+      "choices": [
+        "bleu",
+        "chien",
+        "porte",
+        "lundi"
+      ]
+    },
+    {
+      "id": "p1-fr-08",
+      "subject": "FRENCH",
+      "q": "Complète : « Je m'… Adam. »",
+      "choices": [
+        "appelle",
+        "habite",
+        "mange",
+        "ai"
+      ]
+    },
+    {
       "id": "p1-ar-01",
       "subject": "ARABIC",
       "q": "ما هو أول حرف في كلمة «باب»؟",
@@ -93,6 +138,39 @@
       ]
     },
     {
+      "id": "p1-ar-05",
+      "subject": "ARABIC",
+      "q": "ما هو آخر حرف في كلمة «كتاب»؟",
+      "choices": [
+        "ب",
+        "ك",
+        "ت",
+        "ا"
+      ]
+    },
+    {
+      "id": "p1-ar-06",
+      "subject": "ARABIC",
+      "q": "أي كلمة تبدأ بحرف «س»؟",
+      "choices": [
+        "سمكة",
+        "قمر",
+        "باب",
+        "كرة"
+      ]
+    },
+    {
+      "id": "p1-ar-07",
+      "subject": "ARABIC",
+      "q": "أي كلمة تدل على لون؟",
+      "choices": [
+        "أحمر",
+        "كرة",
+        "قلم",
+        "بيت"
+      ]
+    },
+    {
       "id": "p1-sc-01",
       "subject": "SCIENCE",
       "q": "بأي عضو نرى؟",
@@ -123,6 +201,39 @@
         "الحليب",
         "العصير",
         "الزيت"
+      ]
+    },
+    {
+      "id": "p1-sc-04",
+      "subject": "SCIENCE",
+      "q": "كم يوما في الأسبوع؟",
+      "choices": [
+        "7",
+        "5",
+        "6",
+        "10"
+      ]
+    },
+    {
+      "id": "p1-sc-05",
+      "subject": "SCIENCE",
+      "q": "أي حيوان يعيش في الماء؟",
+      "choices": [
+        "السمكة",
+        "القط",
+        "الدجاجة",
+        "الحصان"
+      ]
+    },
+    {
+      "id": "p1-sc-06",
+      "subject": "SCIENCE",
+      "q": "بأي عضو نشم؟",
+      "choices": [
+        "الأنف",
+        "العين",
+        "الأذن",
+        "اليد"
       ]
     }
   ]

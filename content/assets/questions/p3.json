@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "P3",
   "items": [
     {
@@ -48,6 +48,51 @@
       ]
     },
     {
+      "id": "p3-fr-05",
+      "subject": "FRENCH",
+      "q": "Quel est le pluriel de « un bateau » ?",
+      "choices": [
+        "des bateaux",
+        "des bateaus",
+        "des bateau",
+        "un bateaux"
+      ],
+      "why": "-eau prend un x au pluriel."
+    },
+    {
+      "id": "p3-fr-06",
+      "subject": "FRENCH",
+      "q": "Quel signe termine une question ?",
+      "choices": [
+        "?",
+        "!",
+        ".",
+        ","
+      ]
+    },
+    {
+      "id": "p3-fr-07",
+      "subject": "FRENCH",
+      "q": "Quel est le contraire de « monter » ?",
+      "choices": [
+        "descendre",
+        "sauter",
+        "grimper",
+        "marcher"
+      ]
+    },
+    {
+      "id": "p3-fr-08",
+      "subject": "FRENCH",
+      "q": "Dans « La fille lit », quel mot est un nom ?",
+      "choices": [
+        "fille",
+        "la",
+        "lit",
+        "aucun"
+      ]
+    },
+    {
       "id": "p3-ar-01",
       "subject": "ARABIC",
       "q": "ما نوع كلمة «مدرسة»؟",
@@ -78,6 +123,39 @@
         "حزين",
         "غاضب",
         "متعب"
+      ]
+    },
+    {
+      "id": "p3-ar-04",
+      "subject": "ARABIC",
+      "q": "ما نوع كلمة «يلعب»؟",
+      "choices": [
+        "فعل",
+        "اسم",
+        "حرف",
+        "ضمير"
+      ]
+    },
+    {
+      "id": "p3-ar-05",
+      "subject": "ARABIC",
+      "q": "ما ضد كلمة «قريب»؟",
+      "choices": [
+        "بعيد",
+        "صغير",
+        "سريع",
+        "جديد"
+      ]
+    },
+    {
+      "id": "p3-ar-06",
+      "subject": "ARABIC",
+      "q": "أي علامة نضع في نهاية السؤال؟",
+      "choices": [
+        "؟",
+        "!",
+        ".",
+        "،"
       ]
     },
     {
@@ -112,6 +190,40 @@
         "الرئة",
         "المعدة",
         "الدماغ"
+      ]
+    },
+    {
+      "id": "p3-sc-04",
+      "subject": "SCIENCE",
+      "q": "بماذا نقيس درجة الحرارة؟",
+      "choices": [
+        "المحرار",
+        "الميزان",
+        "المسطرة",
+        "الساعة"
+      ]
+    },
+    {
+      "id": "p3-sc-05",
+      "subject": "SCIENCE",
+      "q": "أي حيوان من الثدييات؟",
+      "choices": [
+        "البقرة",
+        "الدجاجة",
+        "السمكة",
+        "الضفدع"
+      ],
+      "why": "الثدييات ترضع صغارها."
+    },
+    {
+      "id": "p3-sc-06",
+      "subject": "SCIENCE",
+      "q": "ماذا تحتاج الورقة الخضراء لتصنع غذاء النبتة؟",
+      "choices": [
+        "الضوء",
+        "الظلام",
+        "الثلج",
+        "الرمل"
       ]
     }
   ]

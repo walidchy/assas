@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "P6",
   "items": [
     {
@@ -48,6 +48,51 @@
       ]
     },
     {
+      "id": "p6-fr-05",
+      "subject": "FRENCH",
+      "q": "Quel est le pluriel de « un œil » ?",
+      "choices": [
+        "des yeux",
+        "des œils",
+        "des yeu",
+        "des œil"
+      ]
+    },
+    {
+      "id": "p6-fr-06",
+      "subject": "FRENCH",
+      "q": "Quel est l'antonyme de « généreux » ?",
+      "choices": [
+        "avare",
+        "gentil",
+        "riche",
+        "courageux"
+      ]
+    },
+    {
+      "id": "p6-fr-07",
+      "subject": "FRENCH",
+      "q": "Complète : « Le livre … je parle est sur la table. »",
+      "choices": [
+        "dont",
+        "que",
+        "qui",
+        "où"
+      ],
+      "why": "On parle de quelque chose : « dont »."
+    },
+    {
+      "id": "p6-fr-08",
+      "subject": "FRENCH",
+      "q": "Dans « Elle est très contente », quel mot est un adverbe ?",
+      "choices": [
+        "très",
+        "elle",
+        "est",
+        "contente"
+      ]
+    },
+    {
       "id": "p6-ar-01",
       "subject": "ARABIC",
       "q": "في جملة «إنّ العلمَ نورٌ»، ما إعراب «العلم»؟",
@@ -81,6 +126,40 @@
       ]
     },
     {
+      "id": "p6-ar-04",
+      "subject": "ARABIC",
+      "q": "ما علامة رفع الفاعل المفرد؟",
+      "choices": [
+        "الضمة",
+        "الفتحة",
+        "الكسرة",
+        "السكون"
+      ]
+    },
+    {
+      "id": "p6-ar-05",
+      "subject": "ARABIC",
+      "q": "ما إعراب كلمة «كبيرا» في «رأيت بيتا كبيرا»؟",
+      "choices": [
+        "نعت",
+        "مفعول به",
+        "حال",
+        "فاعل"
+      ],
+      "why": "النعت يصف الاسم الذي قبله ويتبعه."
+    },
+    {
+      "id": "p6-ar-06",
+      "subject": "ARABIC",
+      "q": "ما ضد كلمة «الشجاعة»؟",
+      "choices": [
+        "الجبن",
+        "القوة",
+        "الكرم",
+        "الصدق"
+      ]
+    },
+    {
       "id": "p6-sc-01",
       "subject": "SCIENCE",
       "q": "ما الغاز الذي نحتاجه للتنفس؟",
@@ -111,6 +190,39 @@
         "الفولط",
         "الواط",
         "المتر"
+      ]
+    },
+    {
+      "id": "p6-sc-04",
+      "subject": "SCIENCE",
+      "q": "ما وحدة قياس الكتلة؟",
+      "choices": [
+        "الكيلوغرام",
+        "المتر",
+        "اللتر",
+        "الثانية"
+      ]
+    },
+    {
+      "id": "p6-sc-05",
+      "subject": "SCIENCE",
+      "q": "أي مادة توصل الكهرباء؟",
+      "choices": [
+        "النحاس",
+        "الخشب",
+        "البلاستيك",
+        "الزجاج"
+      ]
+    },
+    {
+      "id": "p6-sc-06",
+      "subject": "SCIENCE",
+      "q": "ما أكبر كوكب في المجموعة الشمسية؟",
+      "choices": [
+        "المشتري",
+        "الأرض",
+        "زحل",
+        "المريخ"
       ]
     }
   ]

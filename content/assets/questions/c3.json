@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "grade": "C3",
   "items": [
     {
@@ -48,6 +48,50 @@
       ]
     },
     {
+      "id": "c3-fr-05",
+      "subject": "FRENCH",
+      "q": "Quel est le point de vue d'un narrateur qui sait tout ?",
+      "choices": [
+        "omniscient",
+        "interne",
+        "externe",
+        "neutre"
+      ]
+    },
+    {
+      "id": "c3-fr-06",
+      "subject": "FRENCH",
+      "q": "Quelle conjonction exprime la concession ?",
+      "choices": [
+        "bien que",
+        "parce que",
+        "afin que",
+        "dès que"
+      ]
+    },
+    {
+      "id": "c3-fr-07",
+      "subject": "FRENCH",
+      "q": "Mets à la voix active : « La porte est ouverte par Ali. »",
+      "choices": [
+        "Ali ouvre la porte.",
+        "Ali a ouvert la porte.",
+        "La porte ouvre Ali.",
+        "Ali ouvrait la porte."
+      ]
+    },
+    {
+      "id": "c3-fr-08",
+      "subject": "FRENCH",
+      "q": "« Ce n'est pas mauvais » pour dire « c'est bon » est une…",
+      "choices": [
+        "litote",
+        "hyperbole",
+        "métaphore",
+        "comparaison"
+      ]
+    },
+    {
       "id": "c3-ar-01",
       "subject": "ARABIC",
       "q": "ما إعراب «إكرامًا» في «وقفت إكرامًا للمعلم»؟",
@@ -82,6 +126,40 @@
       ]
     },
     {
+      "id": "c3-ar-04",
+      "subject": "ARABIC",
+      "q": "ما المحسن البديعي بين «الليل» و«النهار»؟",
+      "choices": [
+        "طباق",
+        "جناس",
+        "سجع",
+        "تورية"
+      ],
+      "why": "الطباق جمع بين كلمتين متضادتين."
+    },
+    {
+      "id": "c3-ar-05",
+      "subject": "ARABIC",
+      "q": "ما أداة الاستثناء في «حضر التلاميذ إلا واحدا»؟",
+      "choices": [
+        "إلا",
+        "واحدا",
+        "حضر",
+        "التلاميذ"
+      ]
+    },
+    {
+      "id": "c3-ar-06",
+      "subject": "ARABIC",
+      "q": "ما إعراب «طالبا» في «في القسم ثلاثون طالبا»؟",
+      "choices": [
+        "تمييز",
+        "حال",
+        "نعت",
+        "خبر"
+      ]
+    },
+    {
       "id": "c3-sc-01",
       "subject": "SCIENCE",
       "q": "Quelle est l'expression de la loi d'Ohm ?",
@@ -112,6 +190,39 @@
         "le joule",
         "le volt",
         "l'ohm"
+      ]
+    },
+    {
+      "id": "c3-sc-04",
+      "subject": "SCIENCE",
+      "q": "Quel est le pH d'une solution neutre à 25 °C ?",
+      "choices": [
+        "7",
+        "0",
+        "14",
+        "1"
+      ]
+    },
+    {
+      "id": "c3-sc-05",
+      "subject": "SCIENCE",
+      "q": "Quelle relation donne la vitesse moyenne ?",
+      "choices": [
+        "v = d ÷ t",
+        "v = d × t",
+        "v = t ÷ d",
+        "v = d + t"
+      ]
+    },
+    {
+      "id": "c3-sc-06",
+      "subject": "SCIENCE",
+      "q": "Où se trouvent les chromosomes dans une cellule humaine ?",
+      "choices": [
+        "dans le noyau",
+        "dans la membrane",
+        "dans le cytoplasme",
+        "dans les vaisseaux"
       ]
     }
   ]
