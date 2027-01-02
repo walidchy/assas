@@ -41,6 +41,8 @@ class GuardAccessibilityService : AccessibilityService() {
     private val activityCache = HashMap<ComponentName, Boolean>()
 
     private lateinit var appContainer: AppContainer
+
+    /** The app in front, also while the guard stands before it. */
     private var foreground: String? = null
 
     override fun onServiceConnected() {
@@ -55,6 +57,8 @@ class GuardAccessibilityService : AccessibilityService() {
         val cls = event.className?.toString() ?: return
         // Keyboards, dialogs and the notification shade also raise this event: only real screens count.
         if (!isActivity(ComponentName(pkg, cls))) return
+        // The guard stands in front of an app, he is not the app: when he steps aside no new event is sure to come.
+        if (cls == GuardActivity::class.java.name) return
         foreground = pkg
         evaluate(pkg)
     }
