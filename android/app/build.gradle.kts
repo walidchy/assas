@@ -15,9 +15,15 @@ android {
         applicationId = "ma.assas.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // A public key for test builds only, kept in the repo so that a new build installs over the last one,
+    // wherever it was made. The Play Store needs a key of its own that never comes here.
+    signingConfigs {
+        getByName("debug") { storeFile = file("debug.keystore") }
     }
 
     buildTypes {

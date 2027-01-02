@@ -8,6 +8,8 @@ android/.kotlin/
 *.aab
 *.jks
 *.keystore
+# The public key of the test builds, see android/app/build.gradle.kts
+!android/app/debug.keystore
 
 # Web
 web/node_modules/
