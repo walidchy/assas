@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 object AssasColors {
     val Wall = Color(0xFF8A3A26)
     val Paper = Color(0xFFFDECCB)
+    val Page = Color(0xFFF4DFB8)
+    val Card = Color(0xFFFFF8E9)
     val Soft = Color(0xFFEFD3A2)
     val Ink = Color(0xFF32101B)
     val Green = Color(0xFF0E6A56)
@@ -43,9 +45,9 @@ private val ParentScheme = lightColorScheme(
     onSecondary = AssasColors.Cream,
     secondaryContainer = AssasColors.Soft,
     onSecondaryContainer = AssasColors.Ink,
-    background = AssasColors.Paper,
+    background = AssasColors.Page,
     onBackground = AssasColors.Ink,
-    surface = AssasColors.Paper,
+    surface = AssasColors.Page,
     onSurface = AssasColors.Ink,
     surfaceVariant = AssasColors.Soft,
     onSurfaceVariant = AssasColors.Ink,
