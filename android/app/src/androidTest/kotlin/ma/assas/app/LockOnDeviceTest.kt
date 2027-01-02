@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
@@ -16,6 +17,8 @@ import ma.assas.app.util.Clock
 import ma.assas.core.model.Grade
 import ma.assas.core.questions.QuestionBank
 import ma.assas.core.security.Pin
+import ma.assas.core.security.PinRecord
+import ma.assas.core.security.RescueCode
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.Bedtime
 import ma.assas.core.state.DayLog
@@ -49,7 +52,61 @@ class LockOnDeviceTest {
 
     private val store get() = app.container.store
 
-    // ---------- the tests ----------
+    // ---------- the parents' side ----------
+
+    @Test
+    fun theFirstSetup_endsWithTheGuardAtWork() {
+        given { AssasState() }
+        openParents()
+        tap(text(R.string.action_next))
+        typeCode(CODE)
+        typeCode(CODE)
+
+        assertTrue("the rescue code is shown", device.wait(Until.hasObject(By.text(text(R.string.rescue_title))), 5_000))
+        shot("8-rescue-code")
+        tap(text(R.string.rescue_written))
+
+        tap(app.resources.getStringArray(R.array.grade_names).first())
+        tap(text(R.string.action_next))
+
+        val game = Until.findObject(By.text("Fake game"))
+        val list = device.wait(Until.findObject(By.scrollable(true)), 10_000)
+        (device.findObject(By.text("Fake game")) ?: list.scrollUntil(Direction.DOWN, game)).click()
+        tap(text(R.string.action_next))
+
+        assertTrue("the service is seen", device.wait(Until.hasObject(By.text(text(R.string.ob_access_enabled))), 5_000))
+        tap(text(R.string.ob_finish))
+        assertTrue("the parents' page opens", device.wait(Until.hasObject(By.text(text(R.string.status_on))), 5_000))
+        shot("9-parents")
+
+        openGame()
+        waitForFront("the guard", ::isGuard)
+    }
+
+    @Test
+    fun aParentWhoForgotTheCode_choosesANewOne() {
+        val digits = RescueCode.create()
+        given { copy(rescue = PinRecord.of(digits)) }
+        openParents()
+        tap(text(R.string.rescue_forgot))
+        typeCode(digits)
+        assertTrue("a new code can be chosen", device.wait(Until.hasObject(By.text(text(R.string.ob_pin_title))), 5_000))
+
+        // Called away before choosing one: the next to open Assas is asked for the code again.
+        device.pressHome()
+        waitForFront("the home screen", ::isHome)
+        openParents(fresh = false)
+        assertTrue("the gate is closed again", device.wait(Until.hasObject(By.text(text(R.string.pin_prompt))), 5_000))
+
+        tap(text(R.string.rescue_forgot))
+        typeCode(digits)
+        typeCode("2468")
+        typeCode("2468")
+        assertTrue("the parents' page opens", device.wait(Until.hasObject(By.text(text(R.string.status_on))), 5_000))
+        assertTrue("the new code counts", waitUntil(5) { Pin.matches("2468", store.state.value.pin!!) })
+    }
+
+    // ---------- the lock ----------
 
     @Test
     fun aLockedApp_meetsTheGuard_andBackLeadsHome() {
@@ -300,6 +357,11 @@ class LockOnDeviceTest {
     private fun nightNow(): Bedtime {
         val now = Clock.minuteOfDay()
         return Bedtime(enabled = true, fromMinute = now - 60, toMinute = now + 60).normalized()
+    }
+
+    private fun openParents(fresh: Boolean = true) {
+        shell("am start ${if (fresh) "--activity-clear-task" else ""} -n ${app.packageName}/.MainActivity")
+        waitForFront("the parents' side", { it.endsWith(".MainActivity") })
     }
 
     private fun openGame(extras: String = "") {
