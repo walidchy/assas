@@ -52,3 +52,13 @@ sleep 10
 adb shell am start -n $GAME/$APP.fake.FakeGameActivity
 wait_front "GuardActivity" 30 after-process-death
 echo "OK: after its process was ended the guard came back."
+
+# An app that arrives later is locked too, until a parent has looked at it.
+adb uninstall $GAME
+sleep 2
+adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+sleep 3
+adb shell am start -n $GAME/$APP.fake.FakeGameActivity
+wait_front "GuardActivity" 30 new-app
+adb shell "run-as $APP cat files/datastore/assas_state.json" | grep -q "\"newPackages\":\[\"$GAME\"\]"
+echo "OK: an app installed later meets the guard and waits for a parent."

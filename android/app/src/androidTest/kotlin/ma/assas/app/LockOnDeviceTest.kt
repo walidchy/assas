@@ -16,6 +16,7 @@ import ma.assas.core.model.Grade
 import ma.assas.core.questions.QuestionBank
 import ma.assas.core.security.Pin
 import ma.assas.core.state.AssasState
+import ma.assas.core.state.Bedtime
 import ma.assas.core.state.DayLog
 import ma.assas.core.state.Rules
 import org.junit.After
@@ -159,6 +160,7 @@ class LockOnDeviceTest {
         device.pressHome()
         assertTrue("the fake game knows how to float", waitUntil(15) { floated() })
         shell("am force-stop $GAME")
+        shell("logcat -c")
 
         given { copy(unlockedUntilMs = Clock.nowMs() + 6_000) }
         openGame("--ez pip true")
@@ -176,6 +178,25 @@ class LockOnDeviceTest {
         waitForFront("the guard", ::isGuard)
         assertTrue(device.wait(Until.hasObject(By.text(app.getString(R.string.guard_cap, 15))), 5_000))
         shot("5-cap")
+    }
+
+    @Test
+    fun atNight_onlyAParentOpensTheDoor_andNotTheSettings() {
+        val now = Clock.minuteOfDay()
+        given { copy(rules = Rules(bedtime = Bedtime(enabled = true, fromMinute = now - 60, toMinute = now + 60).normalized())) }
+        openGame()
+        waitForFront("the guard", ::isGuard)
+        assertTrue("no questions at night", device.findObject(By.text(text(R.string.guard_start))) == null)
+        shot("7-night")
+        tap(text(R.string.guard_parent))
+        typeCode(CODE)
+        tap(app.getString(R.string.guard_extra_minutes, 15))
+        waitForFront("the game", ::isGame)
+        staysInFront("the game", seconds = 2, ::isGame)
+        assertEquals(15, store.state.value.today.extraMinutes)
+
+        shell("am start -a android.settings.SETTINGS")
+        waitForFront("the guard", ::isGuard)
     }
 
     @Test
