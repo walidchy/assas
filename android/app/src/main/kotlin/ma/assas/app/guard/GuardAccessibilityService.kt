@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ma.assas.app.AppContainer
 import ma.assas.app.container
@@ -67,12 +68,17 @@ class GuardAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         appContainer = container
         scope.launch { appContainer.store.state.collect(::scheduleRecheck) }
+        // Right after a restart an app may come to the front before the rules are read: judge it again then.
+        scope.launch {
+            val saved = appContainer.store.loaded.first()
+            foreground?.let { evaluate(it, saved) }
+        }
         ContextCompat.registerReceiver(this, wake, wakeMoments, ContextCompat.RECEIVER_NOT_EXPORTED)
         watching = true
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !::appContainer.isInitialized) return
         val pkg = event.packageName?.toString() ?: return
         val cls = event.className?.toString() ?: return
         // Keyboards, dialogs and the notification shade also raise this event: only real screens count.
@@ -92,10 +98,9 @@ class GuardAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
-    private fun evaluate(pkg: String) {
-        if (!::appContainer.isInitialized) return
+    private fun evaluate(pkg: String, state: AssasState = appContainer.store.state.value) {
         val decision = Gate.decide(
-            state = appContainer.store.state.value,
+            state = state,
             packageName = pkg,
             nowMs = Clock.nowMs(),
             date = Clock.today(),
