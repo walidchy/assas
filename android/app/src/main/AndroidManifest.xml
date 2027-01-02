@@ -7,6 +7,11 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- The home screen: if the guard cannot see that the child went back there, he follows him. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <!-- The screens in ProtectedPackages: without these lines the guard would not see them open. -->
         <package android:name="com.android.settings" />
         <package android:name="com.android.packageinstaller" />
