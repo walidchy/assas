@@ -101,6 +101,19 @@ class LockOnDeviceTest {
     }
 
     @Test
+    fun afterRightAnswers_theGuardComesBackWhenTheMinutesEnd() {
+        given()
+        openGame()
+        waitForFront("the guard", ::isGuard)
+        tap(text(R.string.guard_start))
+        answerRight(questions = 2)
+        waitForFront("the game", ::isGame)
+        // The child stays in the game from the moment the door opens. Fifteen minutes are cut to a few seconds.
+        runBlocking { store.update { it.copy(unlockedUntilMs = Clock.nowMs() + 5_000) } }
+        waitForFront("the guard", ::isGuard, seconds = 20)
+    }
+
+    @Test
     fun whenTimeRunsOutOnTheHomeScreen_nothingPopsUp() {
         given { copy(unlockedUntilMs = Clock.nowMs() + 7_000) }
         openGame()
