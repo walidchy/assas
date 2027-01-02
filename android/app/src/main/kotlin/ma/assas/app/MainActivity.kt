@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import ma.assas.app.onboarding.OnboardingFlow
 import ma.assas.app.parent.AppsScreen
+import ma.assas.app.parent.GateStep
 import ma.assas.app.parent.HomeScreen
 import ma.assas.app.parent.PinGate
 import ma.assas.app.parent.ReportScreen
@@ -57,28 +58,59 @@ class MainActivity : AppCompatActivity() {
     private fun Root(state: AssasState) {
         // The code is asked again each time the app comes back from the background.
         var unlocked by rememberSaveable { mutableStateOf(false) }
+        var step by rememberSaveable { mutableStateOf(GateStep.CODE) }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-            if (!isChangingConfigurations) unlocked = false
+            if (!isChangingConfigurations) {
+                unlocked = false
+                step = GateStep.CODE
+            }
+        }
+        // Checking a code takes a moment. A parent who left meanwhile must not leave the door open.
+        fun ifStillHere(open: () -> Unit) {
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) open()
         }
 
         val apps by viewModel.apps.collectAsStateWithLifecycle()
         val pinError by viewModel.pinError.collectAsStateWithLifecycle()
+        val rescueCode by viewModel.rescueCode.collectAsStateWithLifecycle()
 
         when {
             !state.onboarded -> OnboardingFlow(
                 state = state,
                 apps = apps,
+                rescueCode = rescueCode,
                 onLoadApps = viewModel::loadApps,
                 onPin = viewModel::setPin,
+                onMakeRescue = viewModel::makeRescueCode,
                 onGrade = viewModel::setGrade,
                 onToggleApp = viewModel::toggleApp,
                 onFinish = {
                     unlocked = true
+                    viewModel.hideRescueCode()
                     viewModel.finishOnboarding()
                 },
             )
 
-            !unlocked -> PinGate(pinError) { pin -> viewModel.checkPin(pin) { unlocked = true } }
+            !unlocked -> PinGate(
+                step = step,
+                error = pinError,
+                canRescue = state.rescue != null,
+                onStep = {
+                    step = it
+                    viewModel.forgetMiss()
+                },
+                onCode = { digits ->
+                    when (step) {
+                        GateStep.CODE -> viewModel.checkPin(digits) { ifStillHere { unlocked = true } }
+                        GateStep.RESCUE -> viewModel.checkRescue(digits) { ifStillHere { step = GateStep.NEW_CODE } }
+                        GateStep.NEW_CODE -> {
+                            viewModel.setPin(digits)
+                            step = GateStep.CODE
+                            unlocked = true
+                        }
+                    }
+                },
+            )
 
             else -> ParentNav(state)
         }
@@ -88,6 +120,7 @@ class MainActivity : AppCompatActivity() {
     private fun ParentNav(state: AssasState) {
         val nav = rememberNavController()
         val apps by viewModel.apps.collectAsStateWithLifecycle()
+        val rescueCode by viewModel.rescueCode.collectAsStateWithLifecycle()
         val back: () -> Unit = { nav.popBackStack() }
 
         NavHost(nav, startDestination = HomeRoute) {
@@ -117,6 +150,9 @@ class MainActivity : AppCompatActivity() {
                     onLockNew = viewModel::setLockNewApps,
                     onGrade = viewModel::setGrade,
                     onNewPin = viewModel::setPin,
+                    rescueCode = rescueCode,
+                    onMakeRescue = viewModel::makeRescueCode,
+                    onRescueWritten = viewModel::hideRescueCode,
                     onBack = back,
                 )
             }

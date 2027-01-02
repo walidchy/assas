@@ -3,12 +3,14 @@ package ma.assas.app.util
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.os.Build
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import ma.assas.app.guard.GuardAccessibilityService
 import java.time.LocalDate
 import java.time.LocalTime
+import ma.assas.app.guard.GuardAccessibilityService
 
 object Clock {
     fun nowMs(): Long = System.currentTimeMillis()
@@ -50,6 +52,14 @@ fun Context.isGuardServiceEnabled(): Boolean {
         ?: return false
     return enabled.split(':').any { ComponentName.unflattenFromString(it) == wanted }
 }
+
+/**
+ * From Android 13 the system greys out the accessibility switch of an app that was installed from a file.
+ * The parent lifts that once, on the app's own page.
+ */
+fun Context.mayBeRestricted(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        packageManager.getInstallSourceInfo(packageName).packageSource != PackageInstaller.PACKAGE_SOURCE_STORE
 
 fun Context.openAccessibilitySettings() {
     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

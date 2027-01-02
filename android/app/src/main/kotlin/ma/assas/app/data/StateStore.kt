@@ -21,6 +21,7 @@ import kotlinx.serialization.json.Json
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.PinResult
 import ma.assas.core.state.tryPin
+import ma.assas.core.state.tryRescue
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -76,15 +77,22 @@ class StateStore(context: Context, scope: CoroutineScope) {
     }
 }
 
-/**
- * Checks a typed code and remembers the outcome. The store runs its changes where it is called from,
- * and the hash is slow on purpose, so this keeps it off the main thread.
- */
+/** Checks a typed code and remembers the outcome. */
 suspend fun StateStore.checkPin(typed: String, nowMs: Long, openSession: Boolean = true): PinResult =
+    check { it.tryPin(typed, nowMs, openSession) }
+
+/** The same for the rescue code. */
+suspend fun StateStore.checkRescue(typed: String, nowMs: Long): PinResult = check { it.tryRescue(typed, nowMs) }
+
+/**
+ * The store runs its changes where it is called from, and the hash is slow on purpose,
+ * so this keeps it off the main thread.
+ */
+private suspend fun StateStore.check(attempt: (AssasState) -> Pair<AssasState, PinResult>): PinResult =
     withContext(Dispatchers.Default) {
         var verdict: PinResult = PinResult.Wrong
         update { state ->
-            val (next, result) = state.tryPin(typed, nowMs, openSession)
+            val (next, result) = attempt(state)
             verdict = result
             next
         }

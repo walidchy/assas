@@ -18,6 +18,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,28 +45,35 @@ import ma.assas.app.ui.AppPickerList
 import ma.assas.app.ui.GuardFigure
 import ma.assas.app.ui.GuardMood
 import ma.assas.app.ui.LanguageChips
-import ma.assas.app.ui.PinPad
+import ma.assas.app.ui.NewPin
+import ma.assas.app.ui.RescueDigits
 import ma.assas.app.ui.ScreenScaffold
+import ma.assas.app.ui.SectionCard
 import ma.assas.app.util.AppLanguage
 import ma.assas.app.util.isGuardServiceEnabled
+import ma.assas.app.util.mayBeRestricted
 import ma.assas.app.util.openAccessibilitySettings
+import ma.assas.app.util.openAppDetails
 import ma.assas.app.util.setAppLanguage
 import ma.assas.core.model.Grade
 import ma.assas.core.state.AssasState
 
 private const val STEP_WELCOME = 0
 private const val STEP_PIN = 1
-private const val STEP_GRADE = 2
-private const val STEP_APPS = 3
-private const val STEP_ACCESS = 4
+private const val STEP_RESCUE = 2
+private const val STEP_GRADE = 3
+private const val STEP_APPS = 4
+private const val STEP_ACCESS = 5
 
-/** First run, for the parent: language, code, class, apps, then the one permission the guard needs. */
+/** First run, for the parent: language, code, rescue code, class, apps, then the one permission the guard needs. */
 @Composable
 fun OnboardingFlow(
     state: AssasState,
     apps: List<AppEntry>?,
+    rescueCode: String?,
     onLoadApps: () -> Unit,
     onPin: (String) -> Unit,
+    onMakeRescue: () -> Unit,
     onGrade: (Grade) -> Unit,
     onToggleApp: (String) -> Unit,
     onFinish: () -> Unit,
@@ -84,7 +92,8 @@ fun OnboardingFlow(
         ) {
             when (step) {
                 STEP_WELCOME -> Welcome(onNext = { step = STEP_PIN })
-                STEP_PIN -> ChoosePin(onChosen = { onPin(it); step = STEP_GRADE })
+                STEP_PIN -> ChoosePin(onChosen = { onPin(it); step = STEP_RESCUE })
+                STEP_RESCUE -> Rescue(rescueCode, onMakeRescue, onNext = { step = STEP_GRADE })
                 STEP_GRADE -> ChooseGrade(state.grade, onGrade, onNext = { step = STEP_APPS })
                 STEP_APPS -> {
                     LaunchedEffect(Unit) { onLoadApps() }
@@ -139,23 +148,21 @@ private fun Welcome(onNext: () -> Unit) = Page {
 
 @Composable
 private fun ChoosePin(onChosen: (String) -> Unit) = Page {
-    var first by rememberSaveable { mutableStateOf<String?>(null) }
-    var mismatch by rememberSaveable { mutableStateOf(false) }
+    NewPin(onChosen) { confirming ->
+        Heading(
+            stringResource(if (confirming) R.string.ob_pin_confirm else R.string.ob_pin_title),
+            stringResource(R.string.ob_pin_body),
+        )
+    }
+}
 
-    Heading(
-        stringResource(if (first == null) R.string.ob_pin_title else R.string.ob_pin_confirm),
-        stringResource(R.string.ob_pin_body),
-    )
-    if (mismatch) Text(stringResource(R.string.ob_pin_mismatch), color = MaterialTheme.colorScheme.error)
-
-    PinPad(onComplete = { pin ->
-        val earlier = first
-        when {
-            earlier == null -> { first = pin; mismatch = false }
-            earlier == pin -> onChosen(pin)
-            else -> { first = null; mismatch = true }
-        }
-    })
+/** There is no account to reset the code from, so the way back in gets a page of its own. */
+@Composable
+private fun Rescue(digits: String?, onMake: () -> Unit, onNext: () -> Unit) = Page {
+    LaunchedEffect(Unit) { if (digits == null) onMake() }
+    Heading(stringResource(R.string.rescue_title), stringResource(R.string.rescue_body))
+    RescueDigits(digits)
+    NextButton(stringResource(R.string.rescue_written), enabled = digits != null, onClick = onNext)
 }
 
 @Composable
@@ -232,10 +239,20 @@ private fun Access(onFinish: () -> Unit) = Page {
         NextButton(stringResource(R.string.ob_finish), onClick = onFinish)
     } else {
         if (asked) Text(stringResource(R.string.ob_access_howto), style = MaterialTheme.typography.bodyMedium)
+        if (asked && context.mayBeRestricted()) RestrictedHelp(onOpen = context::openAppDetails)
         NextButton(stringResource(R.string.ob_access_agree)) {
             asked = true
             context.openAccessibilitySettings()
         }
         TextButton(onClick = onFinish) { Text(stringResource(R.string.ob_finish)) }
+    }
+}
+
+/** Android greys the switch out for an app installed from a file, and says little about the way out. */
+@Composable
+internal fun RestrictedHelp(onOpen: () -> Unit) {
+    SectionCard(title = stringResource(R.string.restricted_title)) {
+        Text(stringResource(R.string.restricted_body))
+        OutlinedButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.restricted_open)) }
     }
 }

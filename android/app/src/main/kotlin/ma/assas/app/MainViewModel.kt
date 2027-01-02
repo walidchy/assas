@@ -8,14 +8,18 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ma.assas.app.data.AppEntry
 import ma.assas.app.data.checkPin
+import ma.assas.app.data.checkRescue
 import ma.assas.app.guard.PinError
 import ma.assas.app.util.Clock
 import ma.assas.core.model.Grade
 import ma.assas.core.security.Pin
+import ma.assas.core.security.PinRecord
+import ma.assas.core.security.RescueCode
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.PinResult
 import ma.assas.core.state.Rules
@@ -72,10 +76,35 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setRules(rules: Rules) = change { it.copy(rules = rules.normalized()) }
 
-    /** Checks the code typed at the parents' gate; [onOk] runs when it is right. */
-    fun checkPin(pin: String, onOk: () -> Unit) {
+    private val _rescueCode = MutableStateFlow<String?>(null)
+
+    /** The digits of a new rescue code while they are on the screen. Only their hash is saved. */
+    val rescueCode: StateFlow<String?> = _rescueCode.asStateFlow()
+
+    fun makeRescueCode() {
         viewModelScope.launch {
-            when (val verdict = container.store.checkPin(pin, Clock.nowMs())) {
+            val digits = RescueCode.create()
+            val record = withContext(Dispatchers.Default) { PinRecord.of(digits) }
+            container.store.update { it.copy(rescue = record) }
+            _rescueCode.value = digits
+        }
+    }
+
+    /** The parent has written the digits down. */
+    fun hideRescueCode() {
+        _rescueCode.value = null
+    }
+
+    /** Checks the code typed at the parents' gate; [onOk] runs when it is right. */
+    fun checkPin(pin: String, onOk: () -> Unit) = atTheGate(onOk) { container.store.checkPin(pin, Clock.nowMs()) }
+
+    /** Checks the digits of a parent who forgot the code; [onOk] runs when they are right. */
+    fun checkRescue(digits: String, onOk: () -> Unit) =
+        atTheGate(onOk) { container.store.checkRescue(digits, Clock.nowMs()) }
+
+    private fun atTheGate(onOk: () -> Unit, attempt: suspend () -> PinResult) {
+        viewModelScope.launch {
+            when (val verdict = attempt()) {
                 PinResult.Ok, PinResult.NoPinSet -> {
                     _pinError.value = null
                     onOk()
@@ -84,5 +113,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
                 is PinResult.Locked -> _pinError.value = PinError.Locked(verdict.untilMs)
             }
         }
+    }
+
+    /** The parent goes on to another pad. A wait still counts there, a wrong code does not. */
+    fun forgetMiss() {
+        _pinError.update { error -> error.takeIf { it is PinError.Locked } }
     }
 }

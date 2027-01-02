@@ -7,6 +7,7 @@ import ma.assas.core.model.Subject
 import ma.assas.core.security.Pin
 import ma.assas.core.security.PinLockout
 import ma.assas.core.security.PinRecord
+import ma.assas.core.security.RescueCode
 import java.time.LocalDate
 
 /** The hours of the night, in minutes since midnight. The end may come after midnight, and usually does. */
@@ -88,6 +89,8 @@ data class AssasState(
     val onboarded: Boolean = false,
     val enabled: Boolean = true,
     val pin: PinRecord? = null,
+    /** Lets a parent who forgot the PIN choose a new one. */
+    val rescue: PinRecord? = null,
     val pinFailures: Int = 0,
     val pinLockedUntilMs: Long = 0,
     /** A parent who just typed the PIN may use protected system screens until this time. */
@@ -218,14 +221,19 @@ sealed interface PinResult {
  */
 fun AssasState.tryPin(typed: String, nowMs: Long, openSession: Boolean = true): Pair<AssasState, PinResult> {
     val record = pin ?: return this to PinResult.NoPinSet
+    val (next, result) = trySecret(nowMs) { Pin.matches(typed, record) }
+    val opened = result == PinResult.Ok && openSession
+    return (if (opened) next.copy(parentUntilMs = nowMs + AssasState.PARENT_SESSION_MS) else next) to result
+}
+
+/** Checks a typed rescue code. It opens nothing by itself: the parent then chooses a new PIN. */
+fun AssasState.tryRescue(typed: String, nowMs: Long): Pair<AssasState, PinResult> =
+    trySecret(nowMs) { rescue != null && RescueCode.matches(typed, rescue) }
+
+/** One try. Misses count together whichever secret was typed, so the second one is no way around the wait. */
+private inline fun AssasState.trySecret(nowMs: Long, matches: () -> Boolean): Pair<AssasState, PinResult> {
     if (nowMs < pinLockedUntilMs) return this to PinResult.Locked(pinLockedUntilMs)
-    if (Pin.matches(typed, record)) {
-        return copy(
-            pinFailures = 0,
-            pinLockedUntilMs = 0,
-            parentUntilMs = if (openSession) nowMs + AssasState.PARENT_SESSION_MS else parentUntilMs,
-        ) to PinResult.Ok
-    }
+    if (matches()) return copy(pinFailures = 0, pinLockedUntilMs = 0) to PinResult.Ok
     val failures = pinFailures + 1
     val lockMs = PinLockout.lockDurationMs(failures)
     val next = copy(pinFailures = failures, pinLockedUntilMs = if (lockMs > 0) nowMs + lockMs else 0)

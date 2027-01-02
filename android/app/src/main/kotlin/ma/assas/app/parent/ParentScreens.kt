@@ -1,5 +1,6 @@
 package ma.assas.app.parent
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,6 +39,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -48,7 +52,9 @@ import ma.assas.app.ui.AppIcon
 import ma.assas.app.ui.AppPickerList
 import ma.assas.app.ui.AssasColors
 import ma.assas.app.ui.LanguageChips
+import ma.assas.app.ui.NewPin
 import ma.assas.app.ui.PinPad
+import ma.assas.app.ui.RescueDigits
 import ma.assas.app.ui.ScreenScaffold
 import ma.assas.app.ui.SectionCard
 import ma.assas.app.ui.StepperRow
@@ -62,6 +68,8 @@ import ma.assas.app.util.openAppDetails
 import ma.assas.app.util.setAppLanguage
 import ma.assas.core.model.Grade
 import ma.assas.core.model.Subject
+import ma.assas.core.security.Pin
+import ma.assas.core.security.RescueCode
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.Rules
 import ma.assas.core.state.onDay
@@ -80,9 +88,20 @@ private fun Body(padding: PaddingValues, content: @Composable ColumnScope.() -> 
     )
 }
 
-/** Asks for the parents' code before anything else is shown. */
+/** What a parent does at the gate. */
+enum class GateStep { CODE, RESCUE, NEW_CODE }
+
+/** Asks for the parents' code before anything else is shown, and lets in a parent who forgot it. */
 @Composable
-fun PinGate(error: PinError?, onPin: (String) -> Unit) {
+fun PinGate(
+    step: GateStep,
+    error: PinError?,
+    canRescue: Boolean,
+    onStep: (GateStep) -> Unit,
+    onCode: (String) -> Unit,
+) {
+    BackHandler(enabled = step != GateStep.CODE) { onStep(GateStep.CODE) }
+
     ScreenScaffold(title = stringResource(R.string.parent_title)) { padding ->
         val secondsLeft = rememberSecondsLeft((error as? PinError.Locked)?.untilMs ?: 0L)
         Column(
@@ -94,14 +113,37 @@ fun PinGate(error: PinError?, onPin: (String) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.pin_prompt), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            if (step == GateStep.NEW_CODE) {
+                NewPin(onChosen = onCode) { confirming -> GateTitle(if (confirming) R.string.ob_pin_confirm else R.string.ob_pin_title) }
+                return@Column
+            }
+
+            val rescuing = step == GateStep.RESCUE
+            GateTitle(if (rescuing) R.string.rescue_title else R.string.pin_prompt)
+            if (rescuing) Text(stringResource(R.string.rescue_prompt), textAlign = TextAlign.Center)
             when {
                 secondsLeft > 0 -> Text(stringResource(R.string.pin_locked, secondsLeft), color = MaterialTheme.colorScheme.error)
                 error is PinError.Wrong -> Text(stringResource(R.string.pin_wrong), color = MaterialTheme.colorScheme.error)
             }
-            PinPad(onComplete = onPin, enabled = secondsLeft == 0)
+            // Digits typed on one pad must not stay behind on the other.
+            key(step) {
+                PinPad(
+                    onComplete = onCode,
+                    enabled = secondsLeft == 0,
+                    lengths = if (rescuing) RescueCode.LENGTH..RescueCode.LENGTH else Pin.LENGTHS,
+                )
+            }
+            when {
+                rescuing -> TextButton(onClick = { onStep(GateStep.CODE) }) { Text(stringResource(R.string.action_back)) }
+                canRescue -> TextButton(onClick = { onStep(GateStep.RESCUE) }) { Text(stringResource(R.string.rescue_forgot)) }
+            }
         }
     }
+}
+
+@Composable
+private fun GateTitle(@StringRes title: Int) {
+    Text(stringResource(title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 }
 
 @Composable
@@ -250,6 +292,9 @@ fun RulesScreen(
     onLockNew: (Boolean) -> Unit,
     onGrade: (Grade) -> Unit,
     onNewPin: (String) -> Unit,
+    rescueCode: String?,
+    onMakeRescue: () -> Unit,
+    onRescueWritten: () -> Unit,
     onBack: () -> Unit,
 ) {
     val rules = state.rules
@@ -301,6 +346,7 @@ fun RulesScreen(
             }
 
             ChangePinCard(onNewPin)
+            RescueCard(rescueCode, onMakeRescue, onRescueWritten)
         }
     }
 }
@@ -324,34 +370,35 @@ private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, on: Boolean, 
 @Composable
 private fun ChangePinCard(onNewPin: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    var first by rememberSaveable { mutableStateOf<String?>(null) }
-    var message by rememberSaveable { mutableStateOf<Int?>(null) }
+    var changed by rememberSaveable { mutableStateOf(false) }
 
     SectionCard {
-        if (!open) {
-            OutlinedButton(onClick = { open = true; first = null; message = null }, modifier = Modifier.fillMaxWidth()) {
+        if (open) {
+            NewPin(onChosen = { onNewPin(it); open = false; changed = true }) { confirming ->
+                Text(stringResource(if (confirming) R.string.ob_pin_confirm else R.string.ob_pin_title), fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(onClick = { open = false }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        } else {
+            OutlinedButton(onClick = { open = true; changed = false }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.rules_change_pin))
             }
-            message?.let { Text(stringResource(it)) }
-            return@SectionCard
+            if (changed) Text(stringResource(R.string.rules_pin_changed))
         }
-        Text(
-            stringResource(if (first == null) R.string.ob_pin_title else R.string.ob_pin_confirm),
-            fontWeight = FontWeight.Bold,
-        )
-        message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            PinPad(onComplete = { pin ->
-                val earlier = first
-                when {
-                    earlier == null -> { first = pin; message = null }
-                    earlier == pin -> { onNewPin(pin); open = false; message = R.string.rules_pin_changed }
-                    else -> { first = null; message = R.string.ob_pin_mismatch }
-                }
-            })
-        }
-        OutlinedButton(onClick = { open = false; message = null }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_cancel))
+    }
+}
+
+/** A new rescue code, for a parent who lost the old one. It also shows in place, until it is written down. */
+@Composable
+private fun RescueCard(digits: String?, onMake: () -> Unit, onWritten: () -> Unit) {
+    SectionCard(title = stringResource(R.string.rescue_title)) {
+        Text(stringResource(R.string.rescue_body))
+        if (digits == null) {
+            OutlinedButton(onClick = onMake, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rescue_new)) }
+        } else {
+            RescueDigits(digits)
+            Button(onClick = onWritten, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rescue_written)) }
         }
     }
 }

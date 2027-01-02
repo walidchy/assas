@@ -85,6 +85,16 @@
     <string name="pin_locked">بزاف ديال المحاولات. تسنى %1$d ثانية.</string>
     <string name="pin_delete">مسح</string>
 
+    <string name="rescue_title">كود النجدة</string>
+    <string name="rescue_body">إلا نسيتي الكود ديالك، هاد 8 ديال الأرقام كيخليوك تختار واحد جديد. كتبهم فورقة، ولا صورهم بالتيليفون ديالك نتا، ماشي بهادا.</string>
+    <string name="rescue_written">كتبتهم</string>
+    <string name="rescue_new">صاوب واحد جديد (القديم ما يبقاش خدام)</string>
+    <string name="rescue_forgot">نسيت الكود</string>
+    <string name="rescue_prompt">كتب 8 ديال الأرقام اللي كتبتي ملي ركبتي العساس.</string>
+    <string name="restricted_title">الزر ما بغاش يتشعل؟</string>
+    <string name="restricted_body">أندرويد كيسدو على التطبيق اللي ما جاش من Play Store. حل الصفحة ديال العساس، ورك على ⋮ الفوق، ومن بعد على «السماح بالإعدادات المحظورة». رجع لهنا وعاود شعلو.</string>
+    <string name="restricted_open">حل الصفحة ديال العساس</string>
+
     <string name="parent_title">الوالدين</string>
     <string name="status_on">العساس واقف فبلاصتو</string>
     <string name="status_off">العساس مرتاح</string>

@@ -91,6 +91,16 @@
     <string name="pin_delete">Delete</string>
 
     <!-- Parents -->
+    <string name="rescue_title">Rescue code</string>
+    <string name="rescue_body">If you forget your code, these 8 digits let you choose a new one. Write them on paper, or take a photo with your own phone, not with this one.</string>
+    <string name="rescue_written">I wrote it down</string>
+    <string name="rescue_new">Make a new one (the old one stops working)</string>
+    <string name="rescue_forgot">I forgot the code</string>
+    <string name="rescue_prompt">Type the 8 digits you wrote down when you set up the guard.</string>
+    <string name="restricted_title">The switch is grey?</string>
+    <string name="restricted_body">Android blocks it for an app that did not come from the Play Store. Open the Assas page, tap ⋮ at the top, then “Allow restricted settings”. Come back here and switch the guard on again.</string>
+    <string name="restricted_open">Open the Assas page</string>
+
     <string name="parent_title">Parents</string>
     <string name="status_on">The guard is on duty</string>
     <string name="status_off">The guard is resting</string>

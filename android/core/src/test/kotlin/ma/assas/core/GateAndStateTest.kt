@@ -6,6 +6,8 @@ import ma.assas.core.rules.Gate
 import ma.assas.core.rules.GateDecision
 import ma.assas.core.security.Pin
 import ma.assas.core.security.PinLockout
+import ma.assas.core.security.PinRecord
+import ma.assas.core.security.RescueCode
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.DayLog
 import ma.assas.core.state.PinResult
@@ -17,6 +19,7 @@ import ma.assas.core.state.onRemoved
 import ma.assas.core.state.recordAnswer
 import ma.assas.core.state.settleNew
 import ma.assas.core.state.tryPin
+import ma.assas.core.state.tryRescue
 import ma.assas.core.state.week
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -159,6 +162,34 @@ class GateAndStateTest {
         val (ok, r3) = again.tryPin("4821", r2.untilMs)
         assertEquals(PinResult.Ok, r3)
         assertEquals(0, ok.pinFailures)
+    }
+
+    @Test
+    fun `a rescue code is good for choosing a new PIN and opens nothing else`() {
+        val digits = RescueCode.create()
+        assertEquals(RescueCode.LENGTH, digits.length)
+        val s = ready.copy(pin = Pin.create("4821"), rescue = PinRecord.of(digits))
+
+        val (after, result) = s.tryRescue(digits, now)
+        assertEquals(PinResult.Ok, result)
+        assertFalse(after.isParentSession(now + 1))
+        assertEquals(s.pin, after.pin, "the forgotten PIN stays until a new one is chosen")
+
+        assertEquals(PinResult.Wrong, s.tryRescue("4821", now).second, "the PIN is not a rescue code")
+        assertEquals(PinResult.Wrong, s.tryPin(digits, now).second, "and the other way round")
+        assertEquals(PinResult.Wrong, s.copy(rescue = null).tryRescue(digits, now).second)
+        assertFalse(digits in s.rescue.toString(), "only a hash is kept")
+    }
+
+    @Test
+    fun `the rescue code is no way around the wait`() {
+        val digits = RescueCode.create()
+        var s = ready.copy(pin = Pin.create("4821"), rescue = PinRecord.of(digits))
+        repeat(PinLockout.FREE_TRIES - 1) { s = s.tryPin("0000", now).first }
+        val (locked, r) = s.tryRescue("00000000", now)
+        assertIs<PinResult.Locked>(r)
+        assertIs<PinResult.Locked>(locked.tryRescue(digits, now + 1_000).second)
+        assertEquals(PinResult.Ok, locked.tryRescue(digits, r.untilMs).second)
     }
 
     @Test

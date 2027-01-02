@@ -84,6 +84,16 @@
     <string name="pin_locked">Trop d\'essais. Attendez %1$d secondes.</string>
     <string name="pin_delete">Effacer</string>
 
+    <string name="rescue_title">Code de secours</string>
+    <string name="rescue_body">Si vous oubliez votre code, ces 8 chiffres vous permettent d\'en choisir un autre. Notez-les sur papier, ou prenez-les en photo avec votre téléphone, pas avec celui-ci.</string>
+    <string name="rescue_written">C\'est noté</string>
+    <string name="rescue_new">En créer un nouveau (l\'ancien ne marchera plus)</string>
+    <string name="rescue_forgot">J\'ai oublié le code</string>
+    <string name="rescue_prompt">Tapez les 8 chiffres que vous avez notés en installant le gardien.</string>
+    <string name="restricted_title">L\'interrupteur est grisé ?</string>
+    <string name="restricted_body">Android le bloque pour une application qui ne vient pas du Play Store. Ouvrez la page d\'Assas, touchez ⋮ en haut, puis « Autoriser les paramètres restreints ». Revenez ici et activez de nouveau le gardien.</string>
+    <string name="restricted_open">Ouvrir la page d\'Assas</string>
+
     <string name="parent_title">Parents</string>
     <string name="status_on">Le gardien est à son poste</string>
     <string name="status_off">Le gardien se repose</string>

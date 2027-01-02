@@ -1,22 +1,28 @@
 package ma.assas.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.time.LocalDate
 import ma.assas.app.data.AppEntry
 import ma.assas.app.guard.GuardScreen
 import ma.assas.app.guard.GuardUi
 import ma.assas.app.guard.PinError
 import ma.assas.app.onboarding.OnboardingFlow
+import ma.assas.app.onboarding.RestrictedHelp
+import ma.assas.app.parent.GateStep
 import ma.assas.app.parent.HomeScreen
 import ma.assas.app.parent.PinGate
 import ma.assas.app.parent.ReportScreen
 import ma.assas.app.parent.RulesScreen
 import ma.assas.app.ui.GuardTheme
 import ma.assas.app.ui.ParentTheme
-import ma.assas.app.util.PhoneMaker
 import ma.assas.app.util.Clock
+import ma.assas.app.util.PhoneMaker
 import ma.assas.core.model.Question
 import ma.assas.core.model.Subject
 import ma.assas.core.quiz.Quiz
@@ -32,7 +38,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.LocalDate
 
 private const val PHONE = "w360dp-h760dp-xhdpi"
 
@@ -143,10 +148,18 @@ class ScreensTest {
     fun guardIntroInEnglish() = guard("guard-en-intro", GuardUi.Intro(questions = 3, minutes = 15))
 
     @Test fun onboardingWelcome() = shoot("parent-1-welcome") {
-        ParentTheme { OnboardingFlow(AssasState(), apps = emptyList(), {}, {}, {}, {}, {}) }
+        ParentTheme { OnboardingFlow(AssasState(), apps = emptyList(), rescueCode = null, {}, {}, {}, {}, {}, {}) }
     }
 
-    @Test fun pinGate() = shoot("parent-2-pin") { ParentTheme { PinGate(error = null, onPin = {}) } }
+    private fun gate(name: String, step: GateStep) = shoot(name) {
+        ParentTheme { PinGate(step, error = null, canRescue = true, onStep = {}, onCode = {}) }
+    }
+
+    @Test fun pinGate() = gate("parent-2-pin", GateStep.CODE)
+
+    @Test fun pinForgotten() = gate("parent-8-rescue", GateStep.RESCUE)
+
+    @Test fun restrictedSwitch() = shoot("parent-9-restricted") { ParentTheme { RestrictedHelp(onOpen = {}) } }
 
     @Test fun home() = shoot("parent-3-home") { Home(busy) }
 
@@ -156,7 +169,14 @@ class ScreensTest {
 
     @Test fun rules() = shoot("parent-4-rules") {
         val withNight = busy.copy(rules = Rules(bedtime = Bedtime(enabled = true)))
-        ParentTheme { RulesScreen(withNight, {}, {}, {}, {}, {}, {}) }
+        ParentTheme { RulesScreen(withNight, {}, {}, {}, {}, {}, rescueCode = null, {}, {}, {}) }
+    }
+
+    @Test
+    fun rescueCodeInTheRules() {
+        compose.setContent { ParentTheme { RulesScreen(busy, {}, {}, {}, {}, {}, rescueCode = "48210937", {}, {}, {}) } }
+        compose.onNodeWithText("4821  0937").performScrollTo().assertIsDisplayed()
+        compose.onRoot().captureRoboImage("build/screens/parent-10-rescue-code.png")
     }
 
     @Test fun report() = shoot("parent-5-report") { ParentTheme { ReportScreen(busy, onBack = {}) } }
