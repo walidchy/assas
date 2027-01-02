@@ -8,17 +8,39 @@ import ma.assas.core.security.Pin
 import ma.assas.core.security.PinLockout
 import ma.assas.core.security.PinRecord
 
+/** The hours of the night, in minutes since midnight. The end may come after midnight, and usually does. */
+@Serializable
+data class Bedtime(
+    val enabled: Boolean = false,
+    val fromMinute: Int = 21 * 60,
+    val toMinute: Int = 7 * 60,
+) {
+    fun covers(minuteOfDay: Int): Boolean = enabled && when {
+        fromMinute == toMinute -> false
+        fromMinute < toMinute -> minuteOfDay in fromMinute until toMinute
+        else -> minuteOfDay >= fromMinute || minuteOfDay < toMinute
+    }
+
+    fun normalized(): Bedtime = copy(fromMinute = fromMinute.mod(DAY_MINUTES), toMinute = toMinute.mod(DAY_MINUTES))
+
+    companion object {
+        const val DAY_MINUTES = 24 * 60
+    }
+}
+
 /** The rules a parent sets. Values are kept inside sane bounds by [normalized]. */
 @Serializable
 data class Rules(
     val questionsPerUnlock: Int = 3,
     val minutesPerUnlock: Int = 15,
     val dailyCapMinutes: Int = 60,
+    val bedtime: Bedtime = Bedtime(),
 ) {
     fun normalized(): Rules = copy(
         questionsPerUnlock = questionsPerUnlock.coerceIn(QUESTIONS_RANGE),
         minutesPerUnlock = minutesPerUnlock.coerceIn(MINUTES_RANGE),
         dailyCapMinutes = dailyCapMinutes.coerceIn(CAP_RANGE),
+        bedtime = bedtime.normalized(),
     )
 
     companion object {

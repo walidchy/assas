@@ -73,6 +73,7 @@
     <string name="guard_continue">Got it, next</string>
     <string name="guard_pass">Go on, champ! You have %1$d minutes, and I am counting.</string>
     <string name="guard_cap">That is all for today: you earned %1$d minutes. Come back tomorrow, I will be here.</string>
+    <string name="guard_night">It is night, and a phone needs its sleep too. See you at %1$s.</string>
     <string name="guard_pin_title">Parents only</string>
     <string name="guard_pin_body">This screen opens with the parents\' code.</string>
     <string name="guard_pin_ok">Go ahead. You have 5 minutes.</string>
@@ -100,6 +101,10 @@
     <string name="rules_questions">Questions to open the door</string>
     <string name="rules_minutes">Minutes won each time</string>
     <string name="rules_cap">Daily limit, in minutes</string>
+    <string name="rules_night">Bedtime</string>
+    <string name="rules_night_hint">At night the locked apps stay closed, even for right answers.</string>
+    <string name="rules_night_from">From</string>
+    <string name="rules_night_to">Until</string>
     <string name="rules_protect">Ask the code for Settings, the Play Store and uninstall</string>
     <string name="rules_protect_hint">Without this, a child can switch the guard off or remove it.</string>
     <string name="rules_grade">Class</string>

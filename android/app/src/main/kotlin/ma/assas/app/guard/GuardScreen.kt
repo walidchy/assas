@@ -49,6 +49,7 @@ import ma.assas.app.ui.AssasColors
 import ma.assas.app.ui.GuardFigure
 import ma.assas.app.ui.GuardMood
 import ma.assas.app.ui.PinPad
+import ma.assas.app.ui.clockText
 import ma.assas.app.util.Clock
 import ma.assas.core.model.Subject
 import ma.assas.core.quiz.Outcome
@@ -71,6 +72,7 @@ fun GuardScreen(
         }
         is GuardUi.Passed -> GuardMood.LAUGH
         is GuardUi.ParentPin -> if (ui.accepted) GuardMood.HAPPY else GuardMood.ASKING
+        is GuardUi.Night -> GuardMood.SLEEPY
         else -> GuardMood.STERN
     }
 
@@ -111,6 +113,10 @@ fun GuardScreen(
                     is GuardUi.Passed -> Speech(stringResource(R.string.guard_pass, ui.minutes))
                     is GuardUi.CapReached -> {
                         Speech(stringResource(R.string.guard_cap, ui.earnedMinutes))
+                        PrimaryButton(stringResource(R.string.action_ok), onLeave)
+                    }
+                    is GuardUi.Night -> {
+                        Speech(stringResource(R.string.guard_night, clockText(ui.untilMinute)))
                         PrimaryButton(stringResource(R.string.action_ok), onLeave)
                     }
                     is GuardUi.ParentPin -> ParentPin(ui, onPin, onLeave)

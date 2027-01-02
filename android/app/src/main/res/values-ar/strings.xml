@@ -68,6 +68,7 @@
     <string name="guard_continue">فهمت، زيد</string>
     <string name="guard_pass">دوز أ البطل! عندك %1$d دقيقة، وأنا كنحسب.</string>
     <string name="guard_cap">صافي على اليوم: ربحتي %1$d دقيقة. رجع غدا، أنا هنا.</string>
+    <string name="guard_night">الليل هادا، وحتى التيليفون خاصو ينعس. نتلاقاو مع %1$s.</string>
     <string name="guard_pin_title">غير للوالدين</string>
     <string name="guard_pin_body">هاد الشاشة كتحل بالكود ديال الوالدين.</string>
     <string name="guard_pin_ok">تفضل. عندك 5 دقايق.</string>
@@ -94,6 +95,10 @@
     <string name="rules_questions">شحال من سؤال باش يتحل الباب</string>
     <string name="rules_minutes">شحال من دقيقة كيربح كل مرة</string>
     <string name="rules_cap">الحد ديال النهار، بالدقايق</string>
+    <string name="rules_night">وقت النعاس</string>
+    <string name="rules_night_hint">بالليل، التطبيقات المسدودة كيبقاو مسدودين وخا يجاوب صحيح.</string>
+    <string name="rules_night_from">من</string>
+    <string name="rules_night_to">حتى</string>
     <string name="rules_protect">طلب الكود قبل الإعدادات، Play Store ومسح التطبيقات</string>
     <string name="rules_protect_hint">بلا هادي، الولد يقدر يطفي العساس ولا يمسحو.</string>
     <string name="rules_grade">القسم</string>

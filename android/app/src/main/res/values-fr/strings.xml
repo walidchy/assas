@@ -67,6 +67,7 @@
     <string name="guard_continue">Compris, la suite</string>
     <string name="guard_pass">Passe, champion ! Tu as %1$d minutes, et je compte.</string>
     <string name="guard_cap">C\'est tout pour aujourd\'hui : tu as gagné %1$d minutes. Reviens demain, je serai là.</string>
+    <string name="guard_night">Il fait nuit, et un téléphone aussi a besoin de dormir. On se revoit à %1$s.</string>
     <string name="guard_pin_title">Réservé aux parents</string>
     <string name="guard_pin_body">Cet écran s\'ouvre avec le code parents.</string>
     <string name="guard_pin_ok">Allez-y. Vous avez 5 minutes.</string>
@@ -93,6 +94,10 @@
     <string name="rules_questions">Questions pour ouvrir la porte</string>
     <string name="rules_minutes">Minutes gagnées à chaque fois</string>
     <string name="rules_cap">Limite par jour, en minutes</string>
+    <string name="rules_night">L\'heure de dormir</string>
+    <string name="rules_night_hint">La nuit, les applications gardées restent fermées, même avec de bonnes réponses.</string>
+    <string name="rules_night_from">De</string>
+    <string name="rules_night_to">Jusqu\'à</string>
     <string name="rules_protect">Demander le code pour les Réglages, le Play Store et la désinstallation</string>
     <string name="rules_protect_hint">Sans cela, un enfant peut arrêter le gardien ou le supprimer.</string>
     <string name="rules_grade">Classe</string>

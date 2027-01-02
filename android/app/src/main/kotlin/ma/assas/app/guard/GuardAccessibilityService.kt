@@ -95,6 +95,7 @@ class GuardAccessibilityService : AccessibilityService() {
             packageName = pkg,
             nowMs = Clock.nowMs(),
             date = Clock.today(),
+            minuteOfDay = Clock.minuteOfDay(),
             ownPackage = packageName,
             protectedPackages = ProtectedPackages.ALL,
         )
@@ -107,12 +108,11 @@ class GuardAccessibilityService : AccessibilityService() {
         scheduleRecheck(appContainer.store.state.value)
     }
 
-    /** Looks again at the app in front the moment earned time, or a parent's session, runs out. */
+    /** Looks again at the app in front the moment time runs out or the night begins. */
     private fun scheduleRecheck(state: AssasState) {
         handler.removeCallbacks(recheck)
-        val now = Clock.nowMs()
-        val next = listOf(state.unlockedUntilMs, state.parentUntilMs).filter { it > now }.minOrNull() ?: return
-        handler.postDelayed(recheck, next - now + 250)
+        val wait = Gate.msUntilChange(state, Clock.nowMs(), Clock.msOfDay()) ?: return
+        handler.postDelayed(recheck, wait + 250)
     }
 
     private fun isActivity(component: ComponentName): Boolean = activityCache.getOrPut(component) {

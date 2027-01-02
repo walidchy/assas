@@ -49,6 +49,7 @@ import ma.assas.app.ui.PinPad
 import ma.assas.app.ui.ScreenScaffold
 import ma.assas.app.ui.SectionCard
 import ma.assas.app.ui.StepperRow
+import ma.assas.app.ui.TimeRow
 import ma.assas.app.util.AppLanguage
 import ma.assas.app.util.Clock
 import ma.assas.app.util.isGuardServiceEnabled
@@ -211,6 +212,30 @@ fun RulesScreen(
                         Text(stringResource(R.string.rules_protect_hint), style = MaterialTheme.typography.bodyMedium)
                     }
                     Switch(checked = state.protectSettings, onCheckedChange = null)
+                }
+            }
+
+            SectionCard {
+                val night = rules.bedtime
+                Row(
+                    Modifier.toggleable(value = night.enabled, role = Role.Switch) {
+                        onRules(rules.copy(bedtime = night.copy(enabled = it)))
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.rules_night), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.rules_night_hint), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Switch(checked = night.enabled, onCheckedChange = null)
+                }
+                if (night.enabled) {
+                    TimeRow(stringResource(R.string.rules_night_from), night.fromMinute) {
+                        onRules(rules.copy(bedtime = night.copy(fromMinute = it)))
+                    }
+                    TimeRow(stringResource(R.string.rules_night_to), night.toMinute) {
+                        onRules(rules.copy(bedtime = night.copy(toMinute = it)))
+                    }
                 }
             }
 

@@ -8,12 +8,17 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import ma.assas.app.guard.GuardAccessibilityService
 import java.time.LocalDate
+import java.time.LocalTime
 
 object Clock {
     fun nowMs(): Long = System.currentTimeMillis()
 
     /** Today's date on the phone, ISO formatted (2026-12-30). */
     fun today(): String = LocalDate.now().toString()
+
+    fun minuteOfDay(): Int = LocalTime.now().toSecondOfDay() / 60
+
+    fun msOfDay(): Long = LocalTime.now().toNanoOfDay() / 1_000_000
 }
 
 /**

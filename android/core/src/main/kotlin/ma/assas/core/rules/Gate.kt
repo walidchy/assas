@@ -1,6 +1,7 @@
 package ma.assas.core.rules
 
 import ma.assas.core.state.AssasState
+import ma.assas.core.state.Bedtime
 import ma.assas.core.state.onDay
 
 /** What the guard does when an app comes to the front. */
@@ -14,6 +15,9 @@ enum class GateDecision {
     /** A locked app, but today's play time is used up. */
     DAILY_CAP_REACHED,
 
+    /** A locked app at night: no answer opens it before the morning. */
+    BEDTIME,
+
     /** A protected system screen: only the parent PIN opens it. */
     REQUIRE_PIN,
 }
@@ -26,6 +30,7 @@ object Gate {
         packageName: String,
         nowMs: Long,
         date: String,
+        minuteOfDay: Int,
         ownPackage: String,
         protectedPackages: Set<String>,
     ): GateDecision {
@@ -37,8 +42,23 @@ object Gate {
         }
 
         if (packageName !in state.lockedPackages) return GateDecision.ALLOW
+        // The night ends play time that was earned before it.
+        if (state.rules.bedtime.covers(minuteOfDay)) return GateDecision.BEDTIME
         if (state.isUnlocked(nowMs)) return GateDecision.ALLOW
 
         return if (state.onDay(date).canEarnMore()) GateDecision.ASK_QUESTIONS else GateDecision.DAILY_CAP_REACHED
     }
+
+    /**
+     * How long until the answer of [decide] can change by itself, or null when it cannot:
+     * the end of earned minutes or of a parent's session, and the start of the night.
+     */
+    fun msUntilChange(state: AssasState, nowMs: Long, msOfDay: Long): Long? {
+        val ends = listOf(state.unlockedUntilMs, state.parentUntilMs).map { it - nowMs }.filter { it > 0 }
+        val bedtime = state.rules.bedtime
+        val night = if (bedtime.enabled) (bedtime.fromMinute * MINUTE_MS - msOfDay).mod(Bedtime.DAY_MINUTES * MINUTE_MS) else null
+        return (ends + listOfNotNull(night?.takeIf { it > 0 })).minOrNull()
+    }
+
+    private const val MINUTE_MS = 60_000L
 }

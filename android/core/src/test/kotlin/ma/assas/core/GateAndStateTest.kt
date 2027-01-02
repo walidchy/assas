@@ -29,8 +29,10 @@ class GateAndStateTest {
 
     private val ready = AssasState(onboarded = true, lockedPackages = setOf(tiktok))
 
-    private fun decide(state: AssasState, pkg: String, at: Long = now, date: String = day) =
-        Gate.decide(state, pkg, at, date, own, settings)
+    private val noon = 12 * 60
+
+    private fun decide(state: AssasState, pkg: String, at: Long = now, date: String = day, minute: Int = noon) =
+        Gate.decide(state, pkg, at, date, minute, own, settings)
 
     @Test
     fun `nothing is locked before setup or when switched off`() {

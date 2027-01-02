@@ -45,6 +45,8 @@ import androidx.core.graphics.drawable.toBitmap
 import ma.assas.app.R
 import ma.assas.app.data.AppEntry
 import ma.assas.app.util.AppLanguage
+import ma.assas.core.state.Bedtime
+import java.util.Locale
 
 /** A page of the parents' side: coloured bar with a title, and an optional way back. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,6 +153,28 @@ fun StepperRow(
         }
     }
 }
+
+/** An hour of the day as a clock shows it, 21:30, from minutes since midnight. */
+fun clockText(minuteOfDay: Int): String = "%02d:%02d".format(Locale.ROOT, minuteOfDay / 60, minuteOfDay % 60)
+
+/** An hour of the day that moves by half hours and goes on past midnight. */
+@Composable
+fun TimeRow(label: String, minuteOfDay: Int, onChange: (Int) -> Unit) {
+    fun moved(by: Int) = (minuteOfDay + by).mod(Bedtime.DAY_MINUTES)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        FilledTonalButton(onClick = { onChange(moved(-HALF_HOUR)) }) { Text("−", fontWeight = FontWeight.Bold) }
+        Text(
+            clockText(minuteOfDay),
+            Modifier.padding(horizontal = 12.dp),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        FilledTonalButton(onClick = { onChange(moved(HALF_HOUR)) }) { Text("+", fontWeight = FontWeight.Bold) }
+    }
+}
+
+private const val HALF_HOUR = 30
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -27,6 +27,7 @@ sealed interface GuardUi {
     data class Asking(val quiz: QuizState) : GuardUi
     data class Passed(val minutes: Int) : GuardUi
     data class CapReached(val earnedMinutes: Int) : GuardUi
+    data class Night(val untilMinute: Int) : GuardUi
     data class ParentPin(val error: PinError? = null, val accepted: Boolean = false) : GuardUi
 }
 
@@ -56,6 +57,7 @@ class GuardViewModel(private val container: AppContainer) : ViewModel() {
         _ui.value = when (decision) {
             GateDecision.ASK_QUESTIONS -> GuardUi.Intro(state.rules.questionsPerUnlock, state.rules.minutesPerUnlock)
             GateDecision.DAILY_CAP_REACHED -> GuardUi.CapReached(state.today.earnedMinutes)
+            GateDecision.BEDTIME -> GuardUi.Night(state.rules.bedtime.toMinute)
             GateDecision.REQUIRE_PIN -> GuardUi.ParentPin()
             GateDecision.ALLOW -> GuardUi.Loading.also { _release.value = true }
         }

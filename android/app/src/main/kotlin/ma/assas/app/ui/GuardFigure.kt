@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.clearAndSetSemantics
 
 /** The guard's LED face changes with what he has to say. */
-enum class GuardMood { STERN, ASKING, HAPPY, NO, LAUGH }
+enum class GuardMood { STERN, ASKING, HAPPY, NO, LAUGH, SLEEPY }
 
 /**
  * The guard himself: a robot in a striped djellaba with a hood and an LED face.
@@ -106,6 +106,10 @@ private fun DrawScope.drawEyes(mood: GuardMood, u: Float) {
         GuardMood.NO -> {
             line(74f, 60f, 90f, 60f, 6f)
             line(110f, 60f, 126f, 60f, 6f)
+        }
+        GuardMood.SLEEPY -> {
+            arc(74f, 50f, smile = false)
+            arc(110f, 50f, smile = false)
         }
         GuardMood.LAUGH -> {
             line(74f, 54f, 88f, 60f, 5f)

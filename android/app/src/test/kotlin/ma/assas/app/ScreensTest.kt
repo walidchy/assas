@@ -18,8 +18,10 @@ import ma.assas.core.model.Question
 import ma.assas.core.model.Subject
 import ma.assas.core.quiz.Quiz
 import ma.assas.core.state.AssasState
+import ma.assas.core.state.Bedtime
 import ma.assas.core.state.DayLog
 import ma.assas.core.state.Mistake
+import ma.assas.core.state.Rules
 import ma.assas.core.state.Tally
 import org.junit.Rule
 import org.junit.Test
@@ -104,6 +106,8 @@ class ScreensTest {
 
     @Test fun guardCap() = guard("guard-7-cap", GuardUi.CapReached(earnedMinutes = 60))
 
+    @Test fun guardAtNight() = guard("guard-9-night", GuardUi.Night(untilMinute = 7 * 60))
+
     @Test fun guardPin() = guard("guard-8-pin", GuardUi.ParentPin(PinError.Wrong))
 
     @Test
@@ -122,7 +126,10 @@ class ScreensTest {
 
     @Test fun home() = shoot("parent-3-home") { ParentTheme { HomeScreen(busy, {}, {}, {}, {}) } }
 
-    @Test fun rules() = shoot("parent-4-rules") { ParentTheme { RulesScreen(busy, {}, {}, {}, {}, {}) } }
+    @Test fun rules() = shoot("parent-4-rules") {
+        val withNight = busy.copy(rules = Rules(bedtime = Bedtime(enabled = true)))
+        ParentTheme { RulesScreen(withNight, {}, {}, {}, {}, {}) }
+    }
 
     @Test fun report() = shoot("parent-5-report") { ParentTheme { ReportScreen(busy, onBack = {}) } }
 
