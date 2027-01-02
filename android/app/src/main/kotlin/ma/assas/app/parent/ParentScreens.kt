@@ -54,8 +54,10 @@ import ma.assas.app.ui.StepperRow
 import ma.assas.app.ui.TimeRow
 import ma.assas.app.util.AppLanguage
 import ma.assas.app.util.Clock
+import ma.assas.app.util.PhoneMaker
 import ma.assas.app.util.isGuardServiceEnabled
 import ma.assas.app.util.openAccessibilitySettings
+import ma.assas.app.util.openAppDetails
 import ma.assas.app.util.setAppLanguage
 import ma.assas.core.model.Grade
 import ma.assas.core.model.Subject
@@ -105,14 +107,18 @@ fun HomeScreen(
     state: AssasState,
     apps: List<AppEntry>?,
     onSettle: (String, Boolean) -> Unit,
+    onAwake: () -> Unit,
     onEnabled: (Boolean) -> Unit,
     onApps: () -> Unit,
     onRules: () -> Unit,
     onReport: () -> Unit,
+    maker: PhoneMaker = PhoneMaker.of(),
+    service: Boolean? = null,
 ) {
     val context = LocalContext.current
-    var serviceOn by rememberSaveable { mutableStateOf(context.isGuardServiceEnabled()) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { serviceOn = context.isGuardServiceEnabled() }
+    var seenOn by rememberSaveable { mutableStateOf(context.isGuardServiceEnabled()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { seenOn = context.isGuardServiceEnabled() }
+    val serviceOn = service ?: seenOn
     val today = state.onDay(Clock.today()).today
 
     ScreenScaffold(title = stringResource(R.string.parent_title)) { padding ->
@@ -140,6 +146,8 @@ fun HomeScreen(
                     }
                 }
             }
+
+            if (serviceOn && !state.keptAwake) AwakeCard(maker, onAwake)
 
             val fresh = state.newPackages.mapNotNull { pkg -> apps?.firstOrNull { it.packageName == pkg } }
             if (fresh.isNotEmpty()) {
@@ -169,6 +177,25 @@ fun HomeScreen(
             )
             NavCard(stringResource(R.string.nav_rules), null, onRules)
             NavCard(stringResource(R.string.nav_report), null, onReport)
+        }
+    }
+}
+
+/** Once, after the setup: what this maker's phone needs so that it does not put the guard to sleep. */
+@Composable
+private fun AwakeCard(maker: PhoneMaker, onAwake: () -> Unit) {
+    val context = LocalContext.current
+    SectionCard(title = stringResource(R.string.awake_title)) {
+        Text(stringResource(R.string.awake_body))
+        stringArrayResource(maker.steps).forEachIndexed { i, step ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("${i + 1}", fontWeight = FontWeight.Bold, color = AssasColors.Green)
+                Text(step, Modifier.weight(1f))
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onClick = { context.openAppDetails() }, Modifier.weight(1f)) { Text(stringResource(R.string.awake_open)) }
+            OutlinedButton(onClick = onAwake, Modifier.weight(1f)) { Text(stringResource(R.string.awake_done)) }
         }
     }
 }

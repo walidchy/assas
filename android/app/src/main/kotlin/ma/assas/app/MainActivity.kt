@@ -98,6 +98,7 @@ class MainActivity : AppCompatActivity() {
                     state = state,
                     apps = apps,
                     onSettle = viewModel::settleNewApp,
+                    onAwake = viewModel::setKeptAwake,
                     onEnabled = viewModel::setEnabled,
                     onApps = { nav.navigate(AppsRoute) },
                     onRules = { nav.navigate(RulesRoute) },

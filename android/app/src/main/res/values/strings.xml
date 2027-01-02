@@ -99,6 +99,38 @@
     <string name="new_apps_body">The guard locked it until you decide.</string>
     <string name="new_apps_keep">Keep locked</string>
     <string name="new_apps_free">Leave open</string>
+    <string name="awake_title">Keep the guard awake</string>
+    <string name="awake_body">This phone may put apps to sleep to save the battery, the guard too. Do this once. The names can differ a little from one model to another.</string>
+    <string name="awake_open">App settings</string>
+    <string name="awake_done">Done</string>
+    <string-array name="awake_xiaomi">
+        <item>Settings, Apps, Manage apps, Assas: switch on Autostart.</item>
+        <item>On the same page, Battery saver: choose No restrictions.</item>
+        <item>Open the recent apps, hold Assas and tap the lock.</item>
+    </string-array>
+    <string-array name="awake_samsung">
+        <item>Settings, Battery, Background usage limits.</item>
+        <item>Never sleeping apps: add Assas.</item>
+    </string-array>
+    <string-array name="awake_huawei">
+        <item>Settings, Battery, App launch.</item>
+        <item>Assas: switch off the automatic management and leave the three switches on.</item>
+    </string-array>
+    <string-array name="awake_oppo">
+        <item>Settings, Apps, Assas, Battery usage.</item>
+        <item>Allow background activity and auto launch.</item>
+    </string-array>
+    <string-array name="awake_vivo">
+        <item>Settings, Apps, Autostart: switch on Assas.</item>
+        <item>Settings, Battery: allow Assas to run in the background.</item>
+    </string-array>
+    <string-array name="awake_transsion">
+        <item>Open Phone Master, Toolbox, Auto-start management: switch on Assas.</item>
+        <item>Settings, Battery: take Assas out of the power saving.</item>
+    </string-array>
+    <string-array name="awake_other">
+        <item>Settings, Apps, Assas, Battery: choose Unrestricted.</item>
+    </string-array>
     <string name="today_title">Today</string>
     <string name="today_minutes">%1$d of %2$d minutes played</string>
     <string name="today_answers">%1$d right out of %2$d questions</string>

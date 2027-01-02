@@ -93,6 +93,38 @@
     <string name="new_apps_body">العساس سدو حتى تقرر نتا.</string>
     <string name="new_apps_keep">خليه مسدود</string>
     <string name="new_apps_free">خليه محلول</string>
+    <string name="awake_title">خلي العساس فايق</string>
+    <string name="awake_body">هاد التيليفون يقدر ينعس التطبيقات باش يوفر الباتري، وحتى العساس. دير هادشي مرة وحدة. السميات كيتبدلو شوية من تيليفون لتيليفون.</string>
+    <string name="awake_open">إعدادات التطبيق</string>
+    <string name="awake_done">درتها</string>
+    <string-array name="awake_xiaomi">
+        <item>الإعدادات، التطبيقات، إدارة التطبيقات، العساس: شعل التشغيل التلقائي (Autostart).</item>
+        <item>فنفس الصفحة، توفير البطارية: ختار بدون قيود.</item>
+        <item>حل التطبيقات اللي خدامين، ورك مطول على العساس وورك على القفل.</item>
+    </string-array>
+    <string-array name="awake_samsung">
+        <item>الإعدادات، البطارية، حدود الاستخدام فالخلفية.</item>
+        <item>التطبيقات اللي ما كينعسوش: زيد العساس.</item>
+    </string-array>
+    <string-array name="awake_huawei">
+        <item>الإعدادات، البطارية، تشغيل التطبيقات.</item>
+        <item>العساس: طفي الإدارة التلقائية وخلي الثلاثة ديال الأزرار شاعلين.</item>
+    </string-array>
+    <string-array name="awake_oppo">
+        <item>الإعدادات، التطبيقات، العساس، استخدام البطارية.</item>
+        <item>خليه يخدم فالخلفية ويتشعل بوحدو.</item>
+    </string-array>
+    <string-array name="awake_vivo">
+        <item>الإعدادات، التطبيقات، التشغيل التلقائي: شعل العساس.</item>
+        <item>الإعدادات، البطارية: خلي العساس يخدم فالخلفية.</item>
+    </string-array>
+    <string-array name="awake_transsion">
+        <item>حل Phone Master، علبة الأدوات، إدارة التشغيل التلقائي: شعل العساس.</item>
+        <item>الإعدادات، البطارية: حيد العساس من توفير الطاقة.</item>
+    </string-array>
+    <string-array name="awake_other">
+        <item>الإعدادات، التطبيقات، العساس، البطارية: ختار بدون قيود.</item>
+    </string-array>
     <string name="today_title">اليوم</string>
     <string name="today_minutes">لعب %1$d دقيقة من %2$d</string>
     <string name="today_answers">%1$d صحاح من %2$d ديال الأسئلة</string>

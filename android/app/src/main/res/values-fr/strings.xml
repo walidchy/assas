@@ -92,6 +92,38 @@
     <string name="new_apps_body">Le gardien l\'a fermée en attendant votre décision.</string>
     <string name="new_apps_keep">Garder fermée</string>
     <string name="new_apps_free">Laisser ouverte</string>
+    <string name="awake_title">Gardez le gardien éveillé</string>
+    <string name="awake_body">Ce téléphone peut endormir des applications pour économiser la batterie, le gardien aussi. À faire une seule fois. Les noms changent un peu d\'un modèle à l\'autre.</string>
+    <string name="awake_open">Réglages de l\'appli</string>
+    <string name="awake_done">C\'est fait</string>
+    <string-array name="awake_xiaomi">
+        <item>Paramètres, Applications, Gérer les applications, Assas : activez le démarrage automatique.</item>
+        <item>Sur la même page, Économie d\'énergie : choisissez Aucune restriction.</item>
+        <item>Ouvrez les applications récentes, appuyez longuement sur Assas et touchez le cadenas.</item>
+    </string-array>
+    <string-array name="awake_samsung">
+        <item>Paramètres, Batterie, Limites d\'utilisation en arrière-plan.</item>
+        <item>Applications jamais en veille : ajoutez Assas.</item>
+    </string-array>
+    <string-array name="awake_huawei">
+        <item>Paramètres, Batterie, Lancement d\'application.</item>
+        <item>Assas : coupez la gestion automatique et laissez les trois options activées.</item>
+    </string-array>
+    <string-array name="awake_oppo">
+        <item>Paramètres, Applications, Assas, Utilisation de la batterie.</item>
+        <item>Autorisez l\'activité en arrière-plan et le lancement automatique.</item>
+    </string-array>
+    <string-array name="awake_vivo">
+        <item>Paramètres, Applications, Démarrage automatique : activez Assas.</item>
+        <item>Paramètres, Batterie : laissez Assas fonctionner en arrière-plan.</item>
+    </string-array>
+    <string-array name="awake_transsion">
+        <item>Ouvrez Phone Master, Boîte à outils, Gestion du démarrage automatique : activez Assas.</item>
+        <item>Paramètres, Batterie : retirez Assas de l\'économie d\'énergie.</item>
+    </string-array>
+    <string-array name="awake_other">
+        <item>Paramètres, Applications, Assas, Batterie : choisissez Sans restriction.</item>
+    </string-array>
     <string name="today_title">Aujourd\'hui</string>
     <string name="today_minutes">%1$d minutes jouées sur %2$d</string>
     <string name="today_answers">%1$d bonnes réponses sur %2$d questions</string>

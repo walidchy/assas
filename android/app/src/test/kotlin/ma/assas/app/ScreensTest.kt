@@ -15,6 +15,7 @@ import ma.assas.app.parent.ReportScreen
 import ma.assas.app.parent.RulesScreen
 import ma.assas.app.ui.GuardTheme
 import ma.assas.app.ui.ParentTheme
+import ma.assas.app.util.PhoneMaker
 import ma.assas.core.model.Question
 import ma.assas.core.model.Subject
 import ma.assas.core.quiz.Quiz
@@ -56,8 +57,9 @@ class ScreensTest {
     }
 
     @Composable
-    private fun Home(state: AssasState) = ParentTheme {
-        HomeScreen(state, apps = listOf(AppEntry("game", "Bubble Racer", icon = null)), { _, _ -> }, {}, {}, {}, {})
+    private fun Home(state: AssasState, maker: PhoneMaker = PhoneMaker.OTHER) = ParentTheme {
+        val apps = listOf(AppEntry("game", "Bubble Racer", icon = null))
+        HomeScreen(state, apps, { _, _ -> }, {}, {}, {}, {}, {}, maker, service = true)
     }
 
     private val french = Question(
@@ -80,6 +82,7 @@ class ScreensTest {
     private val today = LocalDate.now().toString()
     private val busy = AssasState(
         onboarded = true,
+        keptAwake = true,
         lockedPackages = setOf("a", "b", "c"),
         today = DayLog(
             date = today,
@@ -133,6 +136,8 @@ class ScreensTest {
     @Test fun pinGate() = shoot("parent-2-pin") { ParentTheme { PinGate(error = null, onPin = {}) } }
 
     @Test fun home() = shoot("parent-3-home") { Home(busy) }
+
+    @Test fun homeOnAPhoneThatPutsAppsToSleep() = shoot("parent-7-awake") { Home(busy.copy(keptAwake = false), PhoneMaker.XIAOMI) }
 
     @Test fun homeWithNewApp() = shoot("parent-6-new-app") { Home(busy.copy(newPackages = listOf("game"))) }
 

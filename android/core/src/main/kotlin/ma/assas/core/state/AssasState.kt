@@ -110,6 +110,8 @@ data class AssasState(
     /** Newest first. */
     val mistakes: List<Mistake> = emptyList(),
     val recentQuestionIds: List<String> = emptyList(),
+    /** The parent followed the steps that keep the phone from putting the guard to sleep. */
+    val keptAwake: Boolean = false,
 ) {
     fun isUnlocked(nowMs: Long): Boolean = nowMs < unlockedUntilMs
 

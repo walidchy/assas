@@ -64,6 +64,8 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setProtectSettings(protect: Boolean) = change { it.copy(protectSettings = protect) }
 
+    fun setKeptAwake() = change { it.copy(keptAwake = true) }
+
     fun setLockNewApps(lock: Boolean) = change { it.copy(lockNewApps = lock) }
 
     fun settleNewApp(packageName: String, locked: Boolean) = change { it.settleNew(packageName, locked) }
