@@ -114,6 +114,7 @@ fun GuardScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(sky + alley),
+            statusBar = sky,
         )
 
         Surface(

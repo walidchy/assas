@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /** The door behind the guard: one bolt for each question, and how many are off. */
 data class Door(val bolts: Int, val off: Int = 0, val open: Boolean = false)
@@ -36,9 +38,10 @@ data class Door(val bolts: Int, val off: Int = 0, val open: Boolean = false)
  * answer pulls one bolt away, so a child sees how far the door is from opening.
  *
  * The plan is [PLAN_HEIGHT] units high and as wide as the screen, with the door and the guard round its middle.
+ * It begins under the [statusBar], where only the sky goes on, so the moon does not hide behind the battery.
  */
 @Composable
-fun Alley(mood: GuardMood, door: Door, modifier: Modifier = Modifier) {
+fun Alley(mood: GuardMood, door: Door, modifier: Modifier = Modifier, statusBar: Dp = 0.dp) {
     val pose = rememberGuardPose(mood)
     val off by animateFloatAsState(door.off.toFloat(), spring(stiffness = Spring.StiffnessMediumLow), label = "bolts")
     val opening by animateFloatAsState(if (door.open) 1f else 0f, tween(900), label = "door")
@@ -50,13 +53,14 @@ fun Alley(mood: GuardMood, door: Door, modifier: Modifier = Modifier) {
     )
 
     Canvas(modifier.clearAndSetSemantics { }) {
-        val u = size.height / PLAN_HEIGHT
+        val above = statusBar.toPx()
+        val u = (size.height - above) / PLAN_HEIGHT
         withTransform({
             scale(u, u, Offset.Zero)
-            translate(size.width / u / 2, 0f)
+            translate(size.width / u / 2, above / u)
         }) {
             val half = size.width / u / 2
-            drawSky(half)
+            drawSky(half, above / u)
             drawWall(half)
             drawLantern(Offset(-206f, 176f), flicker)
             translate(left = -152f, top = 128f) { drawDoor(door.bolts, off, opening) }
@@ -81,12 +85,12 @@ private val LEAVES = svg("M14 252V114C14 56 48 28 75 20c27 8 61 36 61 94v138Z")
 private val LAMP = svg("M-17 0 0-16 17 0Z")
 private val GLASS = svg("M-12 2H12L8 36H-8Z")
 
-private fun DrawScope.drawSky(half: Float) {
-    drawRect(AssasColors.Night, Offset(-half, 0f), Size(half * 2, PLAN_HEIGHT))
+private fun DrawScope.drawSky(half: Float, above: Float) {
+    drawRect(AssasColors.Night, Offset(-half, -above), Size(half * 2, PLAN_HEIGHT + above))
     // The same stars every night: two irrational steps spread them without rows.
     for (i in 1..46) {
         val x = (i * .7548777f % 1f) * 2 * half - half
-        val y = 6f + (i * .5698403f % 1f) * 108f
+        val y = 6f - above + (i * .5698403f % 1f) * (108f + above)
         drawCircle(AssasColors.Cream, radius = .9f + i % 3 * .5f, center = Offset(x, y), alpha = .25f + i % 4 * .18f)
     }
     translate(left = 84f, top = 112f) { drawPath(MOON, AssasColors.Cream) }
