@@ -14,7 +14,6 @@ import ma.assas.app.guard.GuardUi
 import ma.assas.app.guard.PinError
 import ma.assas.app.onboarding.OnboardingFlow
 import ma.assas.app.onboarding.RestrictedHelp
-import ma.assas.app.parent.GateStep
 import ma.assas.app.parent.HomeScreen
 import ma.assas.app.parent.PinGate
 import ma.assas.app.parent.ReportScreen

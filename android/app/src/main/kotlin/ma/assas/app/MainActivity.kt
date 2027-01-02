@@ -10,11 +10,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -24,7 +19,6 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import ma.assas.app.onboarding.OnboardingFlow
 import ma.assas.app.parent.AppsScreen
-import ma.assas.app.parent.GateStep
 import ma.assas.app.parent.HomeScreen
 import ma.assas.app.parent.PinGate
 import ma.assas.app.parent.ReportScreen
@@ -60,22 +54,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // The code is asked again each time the app comes back. Android reports the stop some moments after
+    // the Home button, and that is long enough for someone else to come back first.
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        viewModel.closeGate()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) viewModel.closeGate()
+    }
+
     @Composable
     private fun Root(state: AssasState) {
-        // The code is asked again each time the app comes back from the background.
-        var unlocked by rememberSaveable { mutableStateOf(false) }
-        var step by rememberSaveable { mutableStateOf(GateStep.CODE) }
-        LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-            if (!isChangingConfigurations) {
-                unlocked = false
-                step = GateStep.CODE
-            }
-        }
-        // Checking a code takes a moment. A parent who left meanwhile must not leave the door open.
-        fun ifStillHere(open: () -> Unit) {
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) open()
-        }
-
+        val gate by viewModel.gate.collectAsStateWithLifecycle()
         val apps by viewModel.apps.collectAsStateWithLifecycle()
         val pinError by viewModel.pinError.collectAsStateWithLifecycle()
         val rescueCode by viewModel.rescueCode.collectAsStateWithLifecycle()
@@ -90,32 +83,15 @@ class MainActivity : AppCompatActivity() {
                 onMakeRescue = viewModel::makeRescueCode,
                 onGrade = viewModel::setGrade,
                 onToggleApp = viewModel::toggleApp,
-                onFinish = {
-                    unlocked = true
-                    viewModel.hideRescueCode()
-                    viewModel.finishOnboarding()
-                },
+                onFinish = viewModel::finishOnboarding,
             )
 
-            !unlocked -> PinGate(
-                step = step,
+            gate != GateStep.OPEN -> PinGate(
+                step = gate,
                 error = pinError,
                 canRescue = state.rescue != null,
-                onStep = {
-                    step = it
-                    viewModel.forgetMiss()
-                },
-                onCode = { digits ->
-                    when (step) {
-                        GateStep.CODE -> viewModel.checkPin(digits) { ifStillHere { unlocked = true } }
-                        GateStep.RESCUE -> viewModel.checkRescue(digits) { ifStillHere { step = GateStep.NEW_CODE } }
-                        GateStep.NEW_CODE -> {
-                            viewModel.setPin(digits)
-                            step = GateStep.CODE
-                            unlocked = true
-                        }
-                    }
-                },
+                onStep = viewModel::goTo,
+                onCode = viewModel::submitAtGate,
             )
 
             else -> ParentNav(state)

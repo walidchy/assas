@@ -88,6 +88,17 @@ class LockOnDeviceTest {
     }
 
     @Test
+    fun theParentsPage_closesBehindTheParent() {
+        given()
+        openParents()
+        typeCode(CODE)
+        waitToSee("the parents' page", R.string.status_on)
+        device.pressHome()
+        openParents(fresh = false)
+        waitToSee("the gate, closed again", R.string.pin_prompt)
+    }
+
+    @Test
     fun aParentWhoForgotTheCode_choosesANewOne() {
         val digits = RescueCode.create()
         given { copy(rescue = PinRecord.of(digits)) }

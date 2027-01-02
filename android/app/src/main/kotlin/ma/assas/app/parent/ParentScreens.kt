@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import ma.assas.app.GateStep
 import ma.assas.app.R
 import ma.assas.app.data.AppEntry
 import ma.assas.app.guard.PinError
@@ -87,9 +88,6 @@ private fun Body(padding: PaddingValues, content: @Composable ColumnScope.() -> 
         content = content,
     )
 }
-
-/** What a parent does at the gate. */
-enum class GateStep { CODE, RESCUE, NEW_CODE }
 
 /** Asks for the parents' code before anything else is shown, and lets in a parent who forgot it. */
 @Composable

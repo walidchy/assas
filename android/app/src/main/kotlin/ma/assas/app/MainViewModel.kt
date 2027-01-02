@@ -3,6 +3,7 @@ package ma.assas.app
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,9 @@ import ma.assas.core.state.AssasState
 import ma.assas.core.state.PinResult
 import ma.assas.core.state.Rules
 import ma.assas.core.state.settleNew
+
+/** The gate of the parents' side: a code, or the way around a forgotten one, and then it is open. */
+enum class GateStep { CODE, RESCUE, NEW_CODE, OPEN }
 
 /** State and actions for the parents' side: first setup, the code gate, rules and report. */
 class MainViewModel(private val container: AppContainer) : ViewModel() {
@@ -62,7 +66,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         it.copy(lockedPackages = if (packageName in locked) locked - packageName else locked + packageName)
     }
 
-    fun finishOnboarding() = change { it.copy(onboarded = true, enabled = true) }
+    fun finishOnboarding() {
+        hideRescueCode()
+        goTo(GateStep.OPEN)
+        change { it.copy(onboarded = true, enabled = true) }
+    }
 
     fun setEnabled(enabled: Boolean) = change { it.copy(enabled = enabled) }
 
@@ -95,28 +103,47 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         _rescueCode.value = null
     }
 
-    /** Checks the code typed at the parents' gate; [onOk] runs when it is right. */
-    fun checkPin(pin: String, onOk: () -> Unit) = atTheGate(onOk) { container.store.checkPin(pin, Clock.nowMs()) }
+    private val _gate = MutableStateFlow(GateStep.CODE)
 
-    /** Checks the digits of a parent who forgot the code; [onOk] runs when they are right. */
-    fun checkRescue(digits: String, onOk: () -> Unit) =
-        atTheGate(onOk) { container.store.checkRescue(digits, Clock.nowMs()) }
+    /** How far a parent has come. In memory only: whenever the app starts again, it starts closed. */
+    val gate: StateFlow<GateStep> = _gate.asStateFlow()
+    private var checking: Job? = null
 
-    private fun atTheGate(onOk: () -> Unit, attempt: suspend () -> PinResult) {
-        viewModelScope.launch {
+    /** The parent leaves. A code that is still being checked opens nothing any more. */
+    fun closeGate() {
+        checking?.cancel()
+        goTo(GateStep.CODE)
+    }
+
+    /** To another pad. A wait still counts there, a wrong code does not. */
+    fun goTo(step: GateStep) {
+        _gate.value = step
+        _pinError.update { error -> error.takeIf { it is PinError.Locked } }
+    }
+
+    /** What the digits mean depends on the pad they were typed on. */
+    fun submitAtGate(digits: String) {
+        when (_gate.value) {
+            GateStep.CODE -> check(thenTo = GateStep.OPEN) { container.store.checkPin(digits, Clock.nowMs()) }
+            GateStep.RESCUE -> check(thenTo = GateStep.NEW_CODE) { container.store.checkRescue(digits, Clock.nowMs()) }
+            GateStep.NEW_CODE -> {
+                setPin(digits)
+                goTo(GateStep.OPEN)
+            }
+            GateStep.OPEN -> Unit
+        }
+    }
+
+    private fun check(thenTo: GateStep, attempt: suspend () -> PinResult) {
+        checking = viewModelScope.launch {
             when (val verdict = attempt()) {
                 PinResult.Ok, PinResult.NoPinSet -> {
                     _pinError.value = null
-                    onOk()
+                    goTo(thenTo)
                 }
                 PinResult.Wrong -> _pinError.value = PinError.Wrong
                 is PinResult.Locked -> _pinError.value = PinError.Locked(verdict.untilMs)
             }
         }
-    }
-
-    /** The parent goes on to another pad. A wait still counts there, a wrong code does not. */
-    fun forgetMiss() {
-        _pinError.update { error -> error.takeIf { it is PinError.Locked } }
     }
 }

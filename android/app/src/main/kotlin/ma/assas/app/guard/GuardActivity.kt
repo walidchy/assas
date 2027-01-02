@@ -64,6 +64,13 @@ class GuardActivity : AppCompatActivity() {
         viewModel.show(decisionOf(intent))
     }
 
+    // What a parent opened with the code closes when he leaves. The stop alone comes too late: a child
+    // can be back before it. The service calling again is no leaving, its intent says so.
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        viewModel.backToDoor()
+    }
+
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) viewModel.backToDoor()
