@@ -39,7 +39,7 @@ class GuardActivity : AppCompatActivity() {
                 val release by viewModel.release.collectAsStateWithLifecycle()
 
                 LaunchedEffect(release) { if (release) finish() }
-                BackHandler { leave() }
+                BackHandler { stepBack() }
 
                 GuardScreen(
                     ui = ui,
@@ -47,7 +47,9 @@ class GuardActivity : AppCompatActivity() {
                     onAnswer = viewModel::answer,
                     onNext = viewModel::nextQuestion,
                     onPin = viewModel::submitPin,
-                    onLeave = ::leave,
+                    onParent = viewModel::askParent,
+                    onExtra = viewModel::giveExtra,
+                    onLeave = ::stepBack,
                 )
             }
         }
@@ -59,7 +61,9 @@ class GuardActivity : AppCompatActivity() {
         viewModel.show(decisionOf(intent))
     }
 
-    private fun leave() {
+    /** From the parents' pad back to the door, and from the door to the home screen. */
+    private fun stepBack() {
+        if (viewModel.backToDoor()) return
         goHome()
         finish()
     }

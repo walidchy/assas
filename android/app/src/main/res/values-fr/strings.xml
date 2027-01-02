@@ -71,6 +71,11 @@
     <string name="guard_pin_title">Réservé aux parents</string>
     <string name="guard_pin_body">Cet écran s\'ouvre avec le code parents.</string>
     <string name="guard_pin_ok">Allez-y. Vous avez 5 minutes.</string>
+    <string name="guard_parent">Pour les parents</string>
+    <string name="guard_pin_extra">Avec le code des parents, vous pouvez donner plus de temps.</string>
+    <string name="guard_extra_title">Encore combien de minutes ?</string>
+    <string name="guard_extra_minutes">%1$d minutes</string>
+    <string name="guard_extra_pass">Tes parents te donnent %1$d minutes. Dis merci !</string>
 
     <string name="pin_prompt">Code parents</string>
     <string name="pin_wrong">Code incorrect.</string>
@@ -86,6 +91,7 @@
     <string name="today_title">Aujourd\'hui</string>
     <string name="today_minutes">%1$d minutes jouées sur %2$d</string>
     <string name="today_answers">%1$d bonnes réponses sur %2$d questions</string>
+    <string name="today_extra">Vous avez donné %1$d minutes de plus</string>
     <string name="nav_apps">Applications verrouillées</string>
     <string name="nav_apps_count">%1$d choisies</string>
     <string name="nav_rules">Règles</string>

@@ -60,6 +60,8 @@ data class DayLog(
     val earnedMinutes: Int = 0,
     val unlocks: Int = 0,
     val bySubject: Map<Subject, Tally> = emptyMap(),
+    /** Minutes a parent gave at the door, on top of the earned ones. */
+    val extraMinutes: Int = 0,
 ) {
     val asked: Int get() = bySubject.values.sumOf { it.asked }
     val right: Int get() = bySubject.values.sumOf { it.right }
@@ -96,6 +98,8 @@ data class AssasState(
     val rules: Rules = Rules(),
     /** The locked apps stay open until this time. */
     val unlockedUntilMs: Long = 0,
+    /** A parent opened the door until this time, whatever the day's limit and the night say. */
+    val extraUntilMs: Long = 0,
     val today: DayLog = DayLog(date = ""),
     /** Past days, newest first. */
     val history: List<DayLog> = emptyList(),
@@ -104,6 +108,8 @@ data class AssasState(
     val recentQuestionIds: List<String> = emptyList(),
 ) {
     fun isUnlocked(nowMs: Long): Boolean = nowMs < unlockedUntilMs
+
+    fun isExtraTime(nowMs: Long): Boolean = nowMs < extraUntilMs
 
     fun isParentSession(nowMs: Long): Boolean = nowMs < parentUntilMs
 
@@ -152,6 +158,15 @@ fun AssasState.grantUnlock(date: String, nowMs: Long): AssasState {
     )
 }
 
+/** A parent at the door gives [minutes] more. It counts for the report, not for the day's limit. */
+fun AssasState.grantExtra(date: String, minutes: Int, nowMs: Long): AssasState {
+    val s = onDay(date)
+    return s.copy(
+        extraUntilMs = nowMs + minutes * 60_000L,
+        today = s.today.copy(extraMinutes = s.today.extraMinutes + minutes),
+    )
+}
+
 sealed interface PinResult {
     data object Ok : PinResult
     data object Wrong : PinResult
@@ -159,15 +174,18 @@ sealed interface PinResult {
     data object NoPinSet : PinResult
 }
 
-/** Checks a typed PIN and returns the new state together with the verdict. */
-fun AssasState.tryPin(typed: String, nowMs: Long): Pair<AssasState, PinResult> {
+/**
+ * Checks a typed PIN and returns the new state together with the verdict. With [openSession] the
+ * protected system screens open for a while too; at the door of an app they stay shut.
+ */
+fun AssasState.tryPin(typed: String, nowMs: Long, openSession: Boolean = true): Pair<AssasState, PinResult> {
     val record = pin ?: return this to PinResult.NoPinSet
     if (nowMs < pinLockedUntilMs) return this to PinResult.Locked(pinLockedUntilMs)
     if (Pin.matches(typed, record)) {
         return copy(
             pinFailures = 0,
             pinLockedUntilMs = 0,
-            parentUntilMs = nowMs + AssasState.PARENT_SESSION_MS,
+            parentUntilMs = if (openSession) nowMs + AssasState.PARENT_SESSION_MS else parentUntilMs,
         ) to PinResult.Ok
     }
     val failures = pinFailures + 1

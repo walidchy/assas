@@ -51,7 +51,7 @@ class ScreensTest {
     }
 
     private fun guard(name: String, ui: GuardUi) = shoot(name) {
-        GuardTheme { GuardScreen(ui, onStart = {}, onAnswer = {}, onNext = {}, onPin = {}, onLeave = {}) }
+        GuardTheme { GuardScreen(ui, onStart = {}, onAnswer = {}, onNext = {}, onPin = {}, onParent = {}, onExtra = {}, onLeave = {}) }
     }
 
     private val french = Question(
@@ -107,6 +107,8 @@ class ScreensTest {
     @Test fun guardCap() = guard("guard-7-cap", GuardUi.CapReached(earnedMinutes = 60))
 
     @Test fun guardAtNight() = guard("guard-9-night", GuardUi.Night(untilMinute = 7 * 60))
+
+    @Test fun guardExtraTime() = guard("guard-10-extra", GuardUi.ExtraTime)
 
     @Test fun guardPin() = guard("guard-8-pin", GuardUi.ParentPin(PinError.Wrong))
 

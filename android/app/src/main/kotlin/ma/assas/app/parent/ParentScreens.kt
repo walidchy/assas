@@ -147,6 +147,7 @@ fun HomeScreen(
                     trackColor = AssasColors.Soft,
                 )
                 Text(stringResource(R.string.today_answers, today.right, today.asked))
+                if (today.extraMinutes > 0) Text(stringResource(R.string.today_extra, today.extraMinutes))
             }
 
             NavCard(

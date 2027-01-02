@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +63,8 @@ fun GuardScreen(
     onAnswer: (Int) -> Unit,
     onNext: () -> Unit,
     onPin: (String) -> Unit,
+    onParent: () -> Unit,
+    onExtra: (Int) -> Unit,
     onLeave: () -> Unit,
 ) {
     val mood = when (ui) {
@@ -72,6 +75,7 @@ fun GuardScreen(
         }
         is GuardUi.Passed -> GuardMood.LAUGH
         is GuardUi.ParentPin -> if (ui.accepted) GuardMood.HAPPY else GuardMood.ASKING
+        GuardUi.ExtraTime -> GuardMood.HAPPY
         is GuardUi.Night -> GuardMood.SLEEPY
         else -> GuardMood.STERN
     }
@@ -108,18 +112,25 @@ fun GuardScreen(
                 )
                 when (ui) {
                     GuardUi.Loading -> Unit
-                    is GuardUi.Intro -> Intro(ui, onStart, onLeave)
+                    is GuardUi.Intro -> {
+                        Intro(ui, onStart, onLeave)
+                        ParentLink(onParent)
+                    }
                     is GuardUi.Asking -> Asking(ui.quiz, onAnswer, onNext)
-                    is GuardUi.Passed -> Speech(stringResource(R.string.guard_pass, ui.minutes))
+                    is GuardUi.Passed ->
+                        Speech(stringResource(if (ui.fromParent) R.string.guard_extra_pass else R.string.guard_pass, ui.minutes))
                     is GuardUi.CapReached -> {
                         Speech(stringResource(R.string.guard_cap, ui.earnedMinutes))
                         PrimaryButton(stringResource(R.string.action_ok), onLeave)
+                        ParentLink(onParent)
                     }
                     is GuardUi.Night -> {
                         Speech(stringResource(R.string.guard_night, clockText(ui.untilMinute)))
                         PrimaryButton(stringResource(R.string.action_ok), onLeave)
+                        ParentLink(onParent)
                     }
                     is GuardUi.ParentPin -> ParentPin(ui, onPin, onLeave)
+                    GuardUi.ExtraTime -> ExtraTime(onExtra, onLeave)
                 }
             }
         }
@@ -159,6 +170,29 @@ private fun QuietButton(label: String, onClick: () -> Unit) {
             .heightIn(min = 48.dp),
     ) { Text(label, fontSize = 16.sp) }
 }
+
+/** A small way in for a parent who stands next to the child. */
+@Composable
+private fun ParentLink(onParent: () -> Unit) {
+    TextButton(
+        onClick = onParent,
+        colors = ButtonDefaults.textButtonColors(contentColor = AssasColors.Stripe),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+    ) { Text(stringResource(R.string.guard_parent)) }
+}
+
+@Composable
+private fun ExtraTime(onExtra: (Int) -> Unit, onLeave: () -> Unit) {
+    Speech(stringResource(R.string.guard_extra_title))
+    for (minutes in EXTRA_MINUTES) {
+        PrimaryButton(stringResource(R.string.guard_extra_minutes, minutes), { onExtra(minutes) })
+    }
+    QuietButton(stringResource(R.string.action_back), onLeave)
+}
+
+private val EXTRA_MINUTES = listOf(15, 30, 60)
 
 @Composable
 private fun Intro(ui: GuardUi.Intro, onStart: () -> Unit, onLeave: () -> Unit) {
@@ -278,7 +312,7 @@ private fun ParentPin(ui: GuardUi.ParentPin, onPin: (String) -> Unit, onLeave: (
         when {
             secondsLeft > 0 -> stringResource(R.string.pin_locked, secondsLeft)
             ui.error is PinError.Wrong -> stringResource(R.string.pin_wrong)
-            else -> stringResource(R.string.guard_pin_body)
+            else -> stringResource(if (ui.atDoor) R.string.guard_pin_extra else R.string.guard_pin_body)
         },
         color = if (ui.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

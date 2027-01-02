@@ -2,10 +2,14 @@ package ma.assas.core
 
 import ma.assas.core.rules.Gate
 import ma.assas.core.rules.GateDecision
+import ma.assas.core.security.Pin
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.Bedtime
+import ma.assas.core.state.PinResult
 import ma.assas.core.state.Rules
+import ma.assas.core.state.grantExtra
 import ma.assas.core.state.grantUnlock
+import ma.assas.core.state.tryPin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -70,6 +74,26 @@ class BedtimeTest {
         assertEquals(5 * minute, Gate.msUntilChange(ready.grantUnlock("2026-12-30", now), now, at(20, 55) * minute))
         assertEquals(23 * 60 * minute, Gate.msUntilChange(ready, now, at(22) * minute))
         assertNull(Gate.msUntilChange(ready.copy(rules = Rules()), now, at(20) * minute))
+    }
+
+    @Test
+    fun `minutes from a parent open the door at night and after the limit, and count apart`() {
+        val minute = 60_000L
+        val spent = ready.copy(rules = ready.rules.copy(minutesPerUnlock = 15, dailyCapMinutes = 15)).grantUnlock("2026-12-30", now - 20 * minute)
+        assertEquals(GateDecision.DAILY_CAP_REACHED, decide(spent, at(19)))
+        val given = spent.grantExtra("2026-12-30", 30, now)
+        assertEquals(GateDecision.ALLOW, decide(given, at(19)))
+        assertEquals(GateDecision.ALLOW, decide(given, at(22)))
+        assertEquals(15, given.today.earnedMinutes)
+        assertEquals(30, given.today.extraMinutes)
+        assertEquals(30 * minute, Gate.msUntilChange(given, now, at(12) * minute))
+    }
+
+    @Test
+    fun `the code typed at a door does not open the settings`() {
+        val (atDoor, ok) = ready.copy(pin = Pin.create("4821")).tryPin("4821", now, openSession = false)
+        assertEquals(PinResult.Ok, ok)
+        assertEquals(GateDecision.REQUIRE_PIN, decide(atDoor, at(12), "settings"))
     }
 
     @Test

@@ -72,6 +72,11 @@
     <string name="guard_pin_title">غير للوالدين</string>
     <string name="guard_pin_body">هاد الشاشة كتحل بالكود ديال الوالدين.</string>
     <string name="guard_pin_ok">تفضل. عندك 5 دقايق.</string>
+    <string name="guard_parent">للوالدين</string>
+    <string name="guard_pin_extra">بالكود ديال الوالدين تقدر تزيد ليه الوقت.</string>
+    <string name="guard_extra_title">شحال من دقيقة نزيدوه؟</string>
+    <string name="guard_extra_minutes">%1$d دقيقة</string>
+    <string name="guard_extra_pass">واليديك زادوك %1$d دقيقة. قول ليهم الله يرحم الوالدين!</string>
 
     <string name="pin_prompt">الكود ديال الوالدين</string>
     <string name="pin_wrong">الكود غالط.</string>
@@ -87,6 +92,7 @@
     <string name="today_title">اليوم</string>
     <string name="today_minutes">لعب %1$d دقيقة من %2$d</string>
     <string name="today_answers">%1$d صحاح من %2$d ديال الأسئلة</string>
+    <string name="today_extra">زدتيه %1$d دقيقة</string>
     <string name="nav_apps">التطبيقات المسدودة</string>
     <string name="nav_apps_count">%1$d مختارين</string>
     <string name="nav_rules">القواعد</string>
