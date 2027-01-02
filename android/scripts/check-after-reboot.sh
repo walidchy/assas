@@ -36,16 +36,22 @@ echo "Restarting the device…"
 adb reboot
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
-sleep 15
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 
-# The system starts the service some seconds after the home screen, and later on a slow machine. An app that
-# was opened before that is not seen, so the child comes back a few times.
-for try in 1 2 3 4 5; do
+# The system starts the service some seconds after the home screen. What was opened before that must not stay.
+adb shell am start -n $GAME/$APP.fake.FakeGameActivity
+for _ in $(seq 90); do
+  if ! front | grep -q FakeGameActivity; then away=yes; break; fi
+  sleep 1
+done
+if [ -z "${away:-}" ]; then echo "FAILED: an app opened before the guard arrived stayed open" >&2; exit 1; fi
+echo "OK: an app opened before the guard arrived did not stay open."
+
+for try in 1 2 3; do
   adb shell input keyevent KEYCODE_HOME
   adb shell am start -n $GAME/$APP.fake.FakeGameActivity
-  if [ "$try" = 5 ]; then wait_front "GuardActivity" 20 after-reboot; elif wait_front "GuardActivity" 12 early 2>/dev/null; then break; fi
+  if [ "$try" = 3 ]; then wait_front "GuardActivity" 20 after-reboot; elif wait_front "GuardActivity" 12 early 2>/dev/null; then break; fi
 done
 adb exec-out screencap -p > "$OUT/after-reboot.png"
 echo "OK: after a restart the guard still stops the locked app."

@@ -34,6 +34,9 @@ assas/
 6. Nothing happens on the screen when minutes end or bedtime starts, so no event comes.
    `Gate.msUntilChange` says when the answer will next be different and the service looks again
    at that moment (`lookAgain`), at every change of the state, and when the screen wakes up.
+7. After a restart the system starts the service some seconds after the home screen and cannot say
+   which app was opened meanwhile. The guard then sends the phone to its home screen once
+   (`Gate.startsFromHome`), so whoever opens that app again meets him.
 
 Two things the emulators taught: a video app told to leave floats its picture beside the guard,
 so the guard is started without the "user is leaving" hint; and from Android 11 an app does not
@@ -80,8 +83,6 @@ Static files plus three functions, no framework and no dependencies.
 - Phone makers (Xiaomi, Oppo, Huawei) often kill accessibility services to save battery. The
   parents' area lists the steps for the maker of the phone (`PhoneMaker`); they are written from
   the makers' menus and not tried on their phones.
-- After a restart the system starts the service some seconds after the home screen. An app opened
-  before that runs without the guard until the child leaves it or opens another screen.
 - A video that already floats when the minutes end keeps playing in its corner: the service sees
   names of apps, not windows.
 - The lock has run on emulators only, never on a real phone.

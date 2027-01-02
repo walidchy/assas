@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
@@ -85,7 +86,11 @@ class GuardAccessibilityService : AccessibilityService() {
         // Right after a restart an app may come to the front before the rules are read: judge it again then.
         scope.launch {
             val saved = appContainer.store.loaded.first()
-            foreground?.let { evaluate(it, saved) }
+            val seen = foreground
+            when {
+                seen != null -> evaluate(seen, saved)
+                Gate.startsFromHome(saved, Clock.nowMs(), SystemClock.elapsedRealtime()) -> performGlobalAction(GLOBAL_ACTION_HOME)
+            }
         }
         ContextCompat.registerReceiver(this, wake, wakeMoments, ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(this, installs, installMoments, ContextCompat.RECEIVER_NOT_EXPORTED)
