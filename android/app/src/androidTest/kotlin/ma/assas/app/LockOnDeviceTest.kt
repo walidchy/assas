@@ -123,12 +123,13 @@ class LockOnDeviceTest {
 
     @Test
     fun whenTimeRunsOutOnTheHomeScreen_nothingPopsUp() {
-        given { copy(unlockedUntilMs = Clock.nowMs() + 7_000) }
+        given { copy(unlockedUntilMs = Clock.nowMs() + 9_000) }
         openGame()
         waitForFront("the game", ::isGame)
+        SystemClock.sleep(1_500) // leaving an app before it has drawn anything reports the two in the wrong order
         device.pressHome()
         waitForFront("the home screen", ::isHome)
-        staysInFront("the home screen", seconds = 11, ::isHome)
+        staysInFront("the home screen", seconds = 12, ::isHome)
     }
 
     @Test
