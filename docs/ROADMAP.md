@@ -3,9 +3,11 @@
 The order matters: find out whether parents want this before building more.
 
 ## 1. Test on a real phone (first)
-- Install the debug APK, turn the service on, lock two apps, check every gate result.
-- Try to escape as a child would: recents, split screen, notifications, uninstall, Settings.
-- Repeat on one Xiaomi or Oppo phone, where battery savers kill services.
+The emulators check the lock on every push, so this is about what they cannot show.
+- Install the debug APK on one Xiaomi, Oppo or Huawei phone and follow the maker's steps in the
+  parents' area. Is the guard still there after a night?
+- Hand the phone to a child for an afternoon and watch: split screen, notifications, safe mode.
+- Correct the package names and the steps of that maker (`ProtectedPackages`, `PhoneMaker`).
 
 ## 2. Find out whether parents want it
 - Deploy `web/` on Vercel, set the variables in `web/.env.example`.
@@ -17,7 +19,7 @@ The order matters: find out whether parents want this before building more.
 - Have a teacher review the question bank; grow it per grade and per subject.
 - Closed test on Google Play (see `PLAY_STORE.md`).
 - Payment on the website, not in the app (see `PLAY_STORE.md`). The provider is not chosen.
-- Harder lock: device-owner setup, per-brand battery instructions.
+- Harder lock: device-owner setup.
 - Several children on one phone, a weekly summary for the parent.
 
 ## Decisions waiting for the owner

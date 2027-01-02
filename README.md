@@ -4,18 +4,32 @@ A robot guard for a child's phone. The parent picks the apps to lock; when the c
 the guard asks questions from the child's school grade and opens the app for a few minutes only
 after correct answers. Darija first, with French and English. Everything stays on the phone.
 
-| Guard asks | Right answer | Parent home | Report |
-|---|---|---|---|
-| ![](docs/screens/guard-2-maths.png) | ![](docs/screens/guard-5-right.png) | ![](docs/screens/parent-3-home.png) | ![](docs/screens/parent-5-report.png) |
+| At the door | A question | The door opens | Bedtime | Parents | Report |
+|---|---|---|---|---|---|
+| ![](docs/screens/guard-1-intro.png) | ![](docs/screens/guard-2-maths.png) | ![](docs/screens/guard-6-passed.png) | ![](docs/screens/guard-9-night.png) | ![](docs/screens/parent-3-home.png) | ![](docs/screens/parent-5-report.png) |
+
+## What the guard does
+
+- Stops a locked app, asks as many questions as the parent chose, then counts the minutes and
+  comes back by himself when they are over.
+- Sleeps with the child: at bedtime the locked apps stay closed, with no questions asked.
+- Keeps a daily limit, and lets a parent give more minutes at the door with the code.
+- Locks an app that was installed while nobody looked, until the parent decides.
+- Asks for the code before the phone's Settings, the Play Store, the installer and the
+  battery managers of the phone makers, the places where he could be switched off.
+- Shows the parent the minutes of the last seven days and the questions to go over again.
+
+Want to see it first? `web/public/try` is the guard on a phone in the browser, with the real
+questions and minutes that run fast.
 
 ## What is in the repo
 
 | Folder | What | Stack |
 |---|---|---|
-| `android/core` | The rules: gate, quiz, maths generator, question bank, PIN, state. No Android. | Kotlin/JVM |
+| `android/core` | The rules: gate, quiz, maths and conjugation generators, question bank, PIN, state. No Android. | Kotlin/JVM |
 | `android/app` | The app: guard screen, accessibility service, onboarding, parent screens. | Kotlin, Compose, DataStore |
 | `content/` | The question bank, one JSON file per grade (P1 to C3). | JSON |
-| `web/` | Landing page with signup, the game "قنع العساس", three API routes. | Static HTML/JS, Vercel functions, no dependencies |
+| `web/` | Landing page with signup, the trial phone, the game "قنع العساس", three API routes. | Static HTML/JS, Vercel functions, no dependencies |
 | `docs/` | Architecture, roadmap, Play Store notes. | |
 
 ## Run it
@@ -25,6 +39,7 @@ after correct answers. Darija first, with French and English. Everything stays o
 cd android
 ./gradlew :core:test :app:testDebugUnitTest   # logic tests + a PNG of every screen in app/build/screens
 ./gradlew :app:assembleDebug                  # app/build/outputs/apk/debug/app-debug.apk
+./scripts/try-the-lock.sh                     # the lock itself, on a running emulator or a phone
 
 # Web (Node 20+)
 cd web
@@ -39,14 +54,16 @@ form refuses to take numbers rather than lose them.
 
 ## Status
 
-Working and checked by tests: the rules, every screen (rendered in tests), the debug and release
-builds, the web API, both web pages in a browser with a canned guard.
+Working and checked by tests on every push: the rules, every screen (rendered in tests), the web
+API and pages, and the lock itself on emulators with Android 10, 14 and 16: a locked app, the end
+of the minutes, sleep and wake, a restart of the phone, a floating video, a new app.
 
 Not done yet:
 
-- The app has **never run on a real phone**. The lock itself (the accessibility service) is the
-  first thing to test on a device.
-- The 91 hand-written questions have not been reviewed by a teacher.
+- The app has **never run on a real phone**. Xiaomi, Oppo, Huawei and others close services to
+  save battery, and no emulator shows that. The app lists the steps for each maker, written from
+  their menus and not yet tried on them.
+- The 181 hand-written questions have not been reviewed by a teacher.
 - The game has not been played against the real model from this code, only against a canned guard.
 - No payment, no Play Store listing. See `docs/ROADMAP.md` and `docs/PLAY_STORE.md`.
 - No license chosen: until one is added, all rights are reserved.

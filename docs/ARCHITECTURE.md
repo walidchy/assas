@@ -7,9 +7,10 @@ assas/
 │  └─ app/    Compose UI, accessibility service, DataStore          (screen tests)
 ├─ content/assets/questions/   p1.json … c3.json, packaged into the APK as assets
 ├─ web/
-│  ├─ public/   index.html (landing + signup), game/ (قنع العساس), privacy.html
+│  ├─ public/   index.html (landing + signup), try/ (the guard on a phone), game/ (قنع العساس), privacy.html
 │  ├─ api/      guard.js, signup.js, stats.js   (Vercel functions)
-│  └─ lib/      guard.js, doors.js, store.js, phone.js, http.js
+│  ├─ lib/      guard.js, doors.js, store.js, phone.js, http.js
+│  └─ tools/    questions.mjs (bank → try/questions.json), share-links.mjs (run by Vercel)
 └─ docs/
 ```
 
@@ -17,17 +18,26 @@ assas/
 
 1. `GuardAccessibilityService` receives `typeWindowStateChanged` and gets the package name of
    the app that came to the front. It reads nothing else.
-2. It asks `Gate.decide(state, package, now)` in `core`:
-   - `ALLOW`: not a locked app, or an unlock is still running.
-   - `ASK_QUESTIONS`: locked app, no unlock running.
+2. It asks `Gate.decide` in `core`, which knows the state, the package and the time:
+   - `ALLOW`: not a locked app, or minutes are still running.
+   - `ASK_QUESTIONS`: locked app, no minutes running.
    - `DAILY_CAP_REACHED`: the day's minutes are used up.
-   - `REQUIRE_PIN`: Settings, the installer or Assas itself (`ProtectedPackages`), unless a
-     parent entered the PIN in the last 5 minutes.
+   - `BEDTIME`: locked app between the two hours the parent chose.
+   - `REQUIRE_PIN`: Settings, the Play Store, the installer, the makers' battery managers or Assas
+     itself (`ProtectedPackages`), unless a parent entered the PIN in the last 5 minutes.
 3. For anything but `ALLOW` it starts `GuardActivity` on top (own task, not in recents).
-4. `GuardViewModel` runs a `Quiz` (core state machine). Questions come from `MathGenerator`
-   (generated per grade) and `QuestionBank` (the JSON files), mixed by `QuestionPicker`.
+4. `GuardViewModel` runs a `Quiz` (core state machine). Questions come from `MathGenerator` and
+   `ConjugationGenerator` (made per grade) and `QuestionBank` (the JSON files), mixed by
+   `QuestionPicker`.
 5. When the quiz is passed, `AssasState.grantUnlock` records the unlock and the minutes, and the
-   activity closes. When the unlock ends, the next window event brings the guard back.
+   activity closes.
+6. Nothing happens on the screen when minutes end or bedtime starts, so no event comes.
+   `Gate.msUntilChange` says when the answer will next be different and the service looks again
+   at that moment (`lookAgain`), at every change of the state, and when the screen wakes up.
+
+Two things the emulators taught: a video app told to leave floats its picture beside the guard,
+so the guard is started without the "user is leaving" hint; and from Android 11 an app does not
+see the home screen unless the manifest asks (`<queries>`), and the guard stood in front of it.
 
 ## State
 
@@ -45,7 +55,9 @@ is done, then the parent area behind `PinGate`: home, apps, rules, report. It lo
 the activity stops. Dependencies are wired by hand in `AppContainer`; there is no DI library.
 
 `ScreensTest` renders every screen with Robolectric and Roborazzi into
-`android/app/build/screens`, in Darija plus French and English samples.
+`android/app/build/screens`, in Darija plus French and English samples. `LockOnDeviceTest` plays
+a child on an emulator with a small fake game, and `scripts/check-after-reboot.sh` restarts the
+phone, kills the process and installs an app behind the guard's back.
 
 ## Web
 
@@ -63,8 +75,11 @@ Static files plus three functions, no framework and no dependencies.
 
 ## Limits known today
 
-- A child can still get around the lock: safe mode, another launcher, force-stopping the
-  service on some phones. Device-owner mode would close most of these and is not built.
-- Phone makers (Xiaomi, Oppo, Huawei) often kill accessibility services to save battery. Each
-  needs its own "keep running" instruction; none is written yet.
-- The lock is untested on a real device.
+- A child can still get around the lock: safe mode does not start the service. Device-owner mode
+  would close this and is not built.
+- Phone makers (Xiaomi, Oppo, Huawei) often kill accessibility services to save battery. The
+  parents' area lists the steps for the maker of the phone (`PhoneMaker`); they are written from
+  the makers' menus and not tried on their phones.
+- A video that already floats when the minutes end keeps playing in its corner: the service sees
+  names of apps, not windows.
+- The lock has run on emulators only, never on a real phone.
