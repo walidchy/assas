@@ -75,7 +75,8 @@ class QuizAndBankTest {
         val ids = HashSet<String>()
         for (grade in Grade.entries) {
             val items = bank.itemsFor(grade)
-            assertTrue(items.size >= 8, "$grade has only ${items.size} questions")
+            assertTrue(items.size >= 20, "$grade has only ${items.size} questions")
+            assertEquals(items.size, items.map { it.q }.toSet().size, "$grade asks the same thing twice")
             for (item in items) {
                 assertTrue(ids.add(item.id), "duplicate id ${item.id}")
                 assertTrue(item.id.startsWith(grade.name.lowercase() + "-"), "id ${item.id} should start with ${grade.name.lowercase()}-")
@@ -95,12 +96,12 @@ class QuizAndBankTest {
         val (bank, _) = loadBank()
         val picker = QuestionPicker(bank, Random(5))
         val seen = (1..200).map { picker.next(Grade.P4) }
-        assertTrue(seen.any { it.subject == Subject.MATH })
-        assertTrue(seen.any { it.subject != Subject.MATH })
+        for (source in listOf("math:", "conj:", "p4-")) assertTrue(seen.count { it.id.startsWith(source) } > 20, source)
+        assertTrue((1..200).none { picker.next(Grade.P1).id.startsWith("conj:") })
 
         val allBankIds = bank.itemsFor(Grade.P4).map { it.id }
         repeat(100) {
-            assertEquals(Subject.MATH, picker.next(Grade.P4, recentIds = allBankIds).subject)
+            assertTrue(picker.next(Grade.P4, recentIds = allBankIds).id !in allBankIds)
         }
     }
 }

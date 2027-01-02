@@ -60,24 +60,33 @@ fun BankItem.toQuestion(random: Random): Question {
 }
 
 /**
- * Chooses the next question for a child: about half arithmetic, half from the bank,
- * skipping what was asked recently so the same card does not come back at once.
+ * Chooses the next question for a child: four in ten are arithmetic, two are conjugation once the school
+ * has begun with it, and the rest comes from the bank. What was asked recently is skipped, so the same
+ * card does not come back at once.
  */
 class QuestionPicker(
     private val bank: QuestionBank,
     private val random: Random = Random.Default,
     private val math: MathGenerator = MathGenerator(random),
+    private val conjugation: ConjugationGenerator = ConjugationGenerator(random),
 ) {
     fun next(grade: Grade, recentIds: Collection<String> = emptyList()): Question {
+        val draw = random.nextInt(10)
         val fresh = bank.itemsFor(grade).filter { it.id !in recentIds }
-        val useBank = fresh.isNotEmpty() && random.nextBoolean()
-        if (useBank) return fresh.random(random).toQuestion(random)
-
-        // Arithmetic is generated, so a repeat is unlikely but possible: retry a few times.
-        repeat(5) {
-            val q = math.next(grade)
-            if (q.id !in recentIds) return q
+        if (draw >= 6 || (draw >= 4 && grade < Grade.P3)) {
+            if (fresh.isNotEmpty()) return fresh.random(random).toQuestion(random)
+        } else if (draw >= 4) {
+            made(recentIds) { conjugation.next(grade) }?.let { return it }
         }
-        return math.next(grade)
+        return made(recentIds) { math.next(grade) } ?: math.next(grade)
+    }
+
+    /** Generated questions rarely repeat, but they can: try a few times for one that is new. */
+    private fun made(recentIds: Collection<String>, make: () -> Question?): Question? {
+        repeat(5) {
+            val question = make() ?: return null
+            if (question.id !in recentIds) return question
+        }
+        return null
     }
 }
