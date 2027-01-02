@@ -7,6 +7,7 @@ import ma.assas.core.model.Subject
 import ma.assas.core.security.Pin
 import ma.assas.core.security.PinLockout
 import ma.assas.core.security.PinRecord
+import java.time.LocalDate
 
 /** The hours of the night, in minutes since midnight. The end may come after midnight, and usually does. */
 @Serializable
@@ -157,6 +158,17 @@ fun AssasState.settleNew(packageName: String, locked: Boolean): AssasState = cop
     newPackages = newPackages - packageName,
     lockedPackages = if (locked) lockedPackages + packageName else lockedPackages - packageName,
 )
+
+/** The last seven days up to [date], oldest first. A day without play is there too, and empty. */
+fun AssasState.week(date: String): List<DayLog> {
+    val now = onDay(date)
+    val known = (now.history + now.today).associateBy { it.date }
+    val last = LocalDate.parse(date)
+    return (6L downTo 0L).map { back ->
+        val day = last.minusDays(back).toString()
+        known[day] ?: DayLog(date = day)
+    }
+}
 
 fun AssasState.recordAnswer(date: String, question: Question, correct: Boolean, nowMs: Long): AssasState {
     val s = onDay(date)

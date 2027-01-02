@@ -157,7 +157,9 @@
     <string name="rules_pin_changed">The code was changed.</string>
 
     <string name="report_today">Today, by subject</string>
-    <string name="report_days">Last days</string>
+    <string name="report_days">Minutes of play, last seven days</string>
+    <string name="report_earned">Earned</string>
+    <string name="report_given">Given by you</string>
     <string name="report_day_row">%1$s · %2$d min · %3$d/%4$d</string>
     <string name="report_mistakes">To revise</string>
     <string name="report_empty">Nothing yet.</string>

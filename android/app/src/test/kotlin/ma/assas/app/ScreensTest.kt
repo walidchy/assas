@@ -80,6 +80,7 @@ class ScreensTest {
     )
 
     private val today = LocalDate.now().toString()
+    private fun daysAgo(days: Long) = LocalDate.now().minusDays(days).toString()
     private val busy = AssasState(
         onboarded = true,
         keptAwake = true,
@@ -91,8 +92,10 @@ class ScreensTest {
             bySubject = mapOf(Subject.MATH to Tally(5, 4), Subject.FRENCH to Tally(3, 1), Subject.ARABIC to Tally(2, 2)),
         ),
         history = listOf(
-            DayLog("2026-12-29", 45, 3, mapOf(Subject.MATH to Tally(9, 7))),
-            DayLog("2026-12-28", 60, 4, mapOf(Subject.SCIENCE to Tally(12, 10))),
+            DayLog(daysAgo(1), 45, 3, mapOf(Subject.MATH to Tally(9, 7))),
+            DayLog(daysAgo(2), 60, 4, mapOf(Subject.SCIENCE to Tally(12, 10)), extraMinutes = 15),
+            DayLog(daysAgo(4), 15, 1, mapOf(Subject.ARABIC to Tally(4, 3))),
+            DayLog(daysAgo(5), 30, 2, mapOf(Subject.FRENCH to Tally(7, 6))),
         ),
         mistakes = listOf(
             Mistake(Subject.FRENCH, french.prompt, french.answer, 0),

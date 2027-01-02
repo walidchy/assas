@@ -7,6 +7,7 @@ import ma.assas.core.rules.GateDecision
 import ma.assas.core.security.Pin
 import ma.assas.core.security.PinLockout
 import ma.assas.core.state.AssasState
+import ma.assas.core.state.DayLog
 import ma.assas.core.state.PinResult
 import ma.assas.core.state.Rules
 import ma.assas.core.state.grantUnlock
@@ -16,6 +17,7 @@ import ma.assas.core.state.onRemoved
 import ma.assas.core.state.recordAnswer
 import ma.assas.core.state.settleNew
 import ma.assas.core.state.tryPin
+import ma.assas.core.state.week
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -73,6 +75,18 @@ class GateAndStateTest {
         val open = ready.copy(lockNewApps = false)
         assertEquals(open, open.onInstalled("new.game"))
         assertEquals(ready, ready.onInstalled(tiktok))
+    }
+
+    @Test
+    fun `the week has seven days, also the ones without play`() {
+        val played = ready.copy(today = DayLog("2026-12-28", earnedMinutes = 30)).onDay("2026-12-31").copy(
+            today = DayLog("2026-12-31", earnedMinutes = 15, extraMinutes = 15),
+        )
+        val week = played.week("2027-01-02")
+        assertEquals("2026-12-27", week.first().date)
+        assertEquals("2027-01-02", week.last().date)
+        assertEquals(listOf(0, 30, 0, 0, 15, 0, 0), week.map { it.earnedMinutes })
+        assertEquals(15, week[4].extraMinutes)
     }
 
     @Test

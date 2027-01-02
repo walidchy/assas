@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -64,6 +65,7 @@ import ma.assas.core.model.Subject
 import ma.assas.core.state.AssasState
 import ma.assas.core.state.Rules
 import ma.assas.core.state.onDay
+import ma.assas.core.state.week
 
 @Composable
 private fun Body(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
@@ -162,9 +164,13 @@ fun HomeScreen(
                 Text(stringResource(R.string.today_minutes, today.earnedMinutes, cap))
                 LinearProgressIndicator(
                     progress = { (today.earnedMinutes.toFloat() / cap).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(12.dp),
                     color = AssasColors.Green,
                     trackColor = AssasColors.Soft,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
                 )
                 Text(stringResource(R.string.today_answers, today.right, today.asked))
                 if (today.extraMinutes > 0) Text(stringResource(R.string.today_extra, today.extraMinutes))
@@ -355,6 +361,13 @@ fun ReportScreen(state: AssasState, onBack: () -> Unit) {
     val current = state.onDay(Clock.today())
     ScreenScaffold(title = stringResource(R.string.nav_report), onBack = onBack) { padding ->
         Body(padding) {
+            SectionCard(title = stringResource(R.string.report_days)) {
+                val week = state.week(Clock.today())
+                val asked = week.sumOf { it.asked }
+                WeekChart(week)
+                if (asked > 0) Text(stringResource(R.string.today_answers, week.sumOf { it.right }, asked))
+            }
+
             SectionCard(title = stringResource(R.string.report_today)) {
                 val labels = mapOf(
                     Subject.MATH to R.string.subject_math,
@@ -394,12 +407,6 @@ fun ReportScreen(state: AssasState, onBack: () -> Unit) {
                 }
             }
 
-            SectionCard(title = stringResource(R.string.report_days)) {
-                if (current.history.isEmpty()) Text(stringResource(R.string.report_empty))
-                for (day in current.history.take(7)) {
-                    Text(stringResource(R.string.report_day_row, day.date, day.earnedMinutes, day.right, day.asked))
-                }
-            }
         }
     }
 }
